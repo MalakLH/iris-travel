@@ -68,7 +68,6 @@ class LoginScreen extends StatelessWidget {
 
                 TextButton(
                   onPressed: () {
-                    Navigator.pushReplacementNamed(context, '/home');
                   },
                   child: Text(
                     "I don't have an account",
