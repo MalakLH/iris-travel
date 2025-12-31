@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/cities.dart';
 import '../widgets/city_chip.dart';
+import 'package:iris_travel/screens/search_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -21,44 +22,49 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Image.asset('assets/images/logo.png', height: 120),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                Image.asset('assets/images/logo.png', height: 120),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              const Text(
-                "Let’s go places",
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
+                const Text(
+                  "Let's go places",
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              Wrap(
-                spacing: 12,
-                runSpacing: 16,
-                alignment: WrapAlignment.center,
-                children: cities
-                    .map(
-                      (city) => CityChip(
-                        label: city,
-                        onTap: () {
-                          // later → city details screen
-                        },
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 16,
+                  alignment: WrapAlignment.center,
+                  children: cities
+                      .map(
+                        (city) => CityChip(
+                          label: city,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SearchScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-      )
     );
   }
 }
