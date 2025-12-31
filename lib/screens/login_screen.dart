@@ -47,7 +47,7 @@ class LoginScreen extends StatelessWidget {
 
                 OutlinedButton(
                   onPressed: () {
-                    Navigator.pushReplacementNamed(context, '/home');
+                    Navigator.pushReplacementNamed(context, '/main-home');
                   },
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: darkBlue),
@@ -57,7 +57,7 @@ class LoginScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: Text(
-                    "Log in",
+                    "Sign in",
                     style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
