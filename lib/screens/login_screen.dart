@@ -9,7 +9,19 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.fromRGBO(233, 240, 248, 1.0),
+              Color.fromRGBO(249, 252, 255, 1.0),
+              Color.fromRGBO(233, 240, 248, 1.0),
+            ],
+          ),
+        ),
+        child: SafeArea( 
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 30),
@@ -68,6 +80,7 @@ class LoginScreen extends StatelessWidget {
           ),
         ),
       ),
+      )
     );
   }
 
