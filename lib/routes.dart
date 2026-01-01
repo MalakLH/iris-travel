@@ -7,6 +7,8 @@ import 'screens/account_screen.dart';
 import 'screens/main_home.dart';
 import 'screens/search_screen.dart';
 import 'screens/my_trip_screen.dart';
+import 'screens/rome_screen.dart';
+
 
 final Map<String, WidgetBuilder> appRoutes = {
   '/': (context) => const LoadingScreen(),
@@ -17,4 +19,5 @@ final Map<String, WidgetBuilder> appRoutes = {
   '/home': (context) => const MainHomeScreen(),
   '/account': (context) => const AccountScreen(),
   '/trips': (context) => const MyTripsScreen(),
+  '/rome': (context) => const RomeScreen(),
 };
