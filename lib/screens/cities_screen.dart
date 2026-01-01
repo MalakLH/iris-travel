@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/cities.dart';
 import '../widgets/city_chip.dart';
-import 'package:iris_travel/screens/search_screen.dart';
 
 class CitiesScreen extends StatelessWidget {
   const CitiesScreen({super.key});
@@ -9,7 +8,29 @@ class CitiesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
+
+      // AppBar (Barre du haut)
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: IconButton(
+              icon: const Icon(Icons.account_circle,
+                  size: 32, color: Colors.black87),
+              onPressed: () {
+                // Ce petit bouton en haut permet aussi d'ouvrir le compte
+                Navigator.pushNamed(context, '/account');
+              },
+            ),
+          ),
+        ],
+      ),
+
       body: Container(
+        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -49,17 +70,15 @@ class CitiesScreen extends StatelessWidget {
                         (city) => CityChip(
                           label: city,
                           onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const SearchScreen(),
-                              ),
-                            );
+                            Navigator.pushReplacementNamed(context, '/home');
                           },
                         ),
                       )
                       .toList(),
                 ),
+
+                const SizedBox(height: 20), // Un peu d'espace en bas de page
+
               ],
             ),
           ),

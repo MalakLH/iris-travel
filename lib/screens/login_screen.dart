@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'sign_up.dart';
-import 'cities_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -48,7 +46,7 @@ class LoginScreen extends StatelessWidget {
 
                 OutlinedButton(
                   onPressed: () {
-                    Navigator.pushReplacementNamed(context, '/search');
+                    Navigator.pushReplacementNamed(context, '/home');
                   },
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: darkBlue),
