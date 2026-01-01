@@ -1,21 +1,5 @@
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: MyTripsScreen(),
-    );
-  }
-}
-
 class MyTripsScreen extends StatefulWidget {
   const MyTripsScreen({super.key});
 
@@ -210,8 +194,24 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
           showUnselectedLabels: true,
           elevation: 0,
           onTap: (index) {
-            // Navigation fictive
-          },
+                  switch (index) {
+                    case 0:
+                      Navigator.pushNamed(context, '/home');
+                      break;
+                    case 1:
+                      Navigator.pushNamed(context, '/search');
+                      break;
+                    case 2:
+                      Navigator.pushNamed(context, '/trips');
+                      break;
+                    case 3:
+                      Navigator.pushNamed(context, '/friends');
+                      break;
+                    case 4:
+                      Navigator.pushNamed(context, '/account');
+                      break;
+                      }
+                    },
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
