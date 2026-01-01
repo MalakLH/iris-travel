@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-
 import '../widgets/destination.dart';
 import '../widgets/search.dart';
 
 class MainHomeScreen extends StatelessWidget {
-	const MainHomeScreen({Key? key}) : super(key: key);
+	const MainHomeScreen({super.key});
 
 	@override
 	Widget build(BuildContext context) {
 		return Scaffold(
 			backgroundColor: const Color(0xFFF8FBFF),
-			bottomNavigationBar: _buildBottomNav(),
+			bottomNavigationBar: _buildBottomNav(context),
 			body: SingleChildScrollView(
 				child: Column(
 					crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,7 +277,7 @@ class MainHomeScreen extends StatelessWidget {
 		);
 	}
 
-	Widget _buildBottomNav() {
+	Widget _buildBottomNav(BuildContext context) {
 		return Container(
 			decoration: const BoxDecoration(
 				gradient: LinearGradient(
@@ -307,6 +306,25 @@ class MainHomeScreen extends StatelessWidget {
 				showSelectedLabels: true,
 				showUnselectedLabels: true,
 				elevation: 0,
+        onTap: (index) {
+                  switch (index) {
+                    case 0:
+                      Navigator.pushNamed(context, '/home');
+                      break;
+                    case 1:
+                      Navigator.pushNamed(context, '/search');
+                      break;
+                    case 2:
+                      Navigator.pushNamed(context, '/trips');
+                      break;
+                    case 3:
+                      Navigator.pushNamed(context, '/friends');
+                      break;
+                    case 4:
+                      Navigator.pushNamed(context, '/account');
+                      break;
+                      }
+                    },
 				items: const [
 					BottomNavigationBarItem(
 						icon: Icon(Icons.home_outlined),
@@ -329,7 +347,6 @@ class MainHomeScreen extends StatelessWidget {
 						label: 'Account',
 					),
 				],
-				onTap: (_) {},
 			),
 		);
 	}

@@ -31,11 +31,11 @@ class SignUpScreen extends StatelessWidget {
 								textColor: Colors.black,
 								borderColor: Colors.black,
 								onPressed: () {
-									Navigator.pushReplacementNamed(context, '/login');
+									Navigator.pushReplacementNamed(context, '/cities');
 								},
 							),
 							const SizedBox(height: 24.0),
-							Center(
+							const Center(
 								child: Text(
 									'OR',
 									style: TextStyle(
@@ -120,37 +120,6 @@ class SignUpScreen extends StatelessWidget {
 	}
 }
 
-class _UnderlinedWord extends StatelessWidget {
-	const _UnderlinedWord({
-		required this.text,
-		required this.color,
-		required this.isBold,
-	});
-
-	final String text;
-	final Color color;
-	final bool isBold;
-
-	@override
-	Widget build(BuildContext context) {
-		return Container(
-			decoration: BoxDecoration(
-				border: Border(
-					bottom: BorderSide(color: color, width: 2.0),
-				),
-			),
-			padding: const EdgeInsets.only(bottom: 2.0),
-			child: Text(
-				text,
-				style: TextStyle(
-					color: color,
-					fontSize: 24.0,
-					fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
-				),
-			),
-		);
-	}
-}
 
 class _PrimaryButton extends StatelessWidget {
 	const _PrimaryButton({

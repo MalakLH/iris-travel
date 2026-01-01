@@ -32,7 +32,7 @@ class ActivityCard extends StatelessWidget {
 				border: Border.all(color: Colors.blueGrey.shade100),
 				boxShadow: [
 					BoxShadow(
-						color: Colors.black.withValues(alpha: 0.06),
+						color: const Color.fromARGB(12, 0, 0, 0),
 						blurRadius: 8,
 						offset: const Offset(0, 4),
 					),
