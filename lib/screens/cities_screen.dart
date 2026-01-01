@@ -3,8 +3,8 @@ import '../data/cities.dart';
 import '../widgets/city_chip.dart';
 import 'package:iris_travel/screens/search_screen.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+class CitiesScreen extends StatelessWidget {
+  const CitiesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

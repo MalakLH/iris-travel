@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'screens/loading_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/home_screen.dart';
-import 'screens/sign-in.dart';
-import 'screens/main_home.dart';
+import 'screens/cities_screen.dart';
+import 'screens/sign_up.dart';
 import 'screens/search_screen.dart';
+import 'screens/main_home.dart';
+
 
 final Map<String, WidgetBuilder> appRoutes = {
   '/': (context) => const LoadingScreen(),
   '/login': (context) => const LoginScreen(),
-  '/home': (context) => const HomeScreen(),
-  '/main-home': (context) => const MainHomeScreen(),
-  '/sign-up': (context) => const SignUpScreen(),
+  '/cities': (context) => const CitiesScreen(),
+  '/sign_up': (context) => const SignUpScreen(),
   '/search': (context) => const SearchScreen(),
+  '/home': (context) => const MainHomeScreen(),
 };
