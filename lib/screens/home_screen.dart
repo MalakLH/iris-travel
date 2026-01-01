@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/cities.dart';
 import '../widgets/city_chip.dart';
+import 'package:iris_travel/screens/search_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -52,7 +53,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 const Text(
-                  "Let’s go places",
+                  "Let's go places",
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
@@ -118,6 +119,27 @@ class HomeScreen extends StatelessWidget {
                 // ==========================================================
 
                 const SizedBox(height: 20), // Un peu d'espace en bas de page
+
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 16,
+                  alignment: WrapAlignment.center,
+                  children: cities
+                      .map(
+                        (city) => CityChip(
+                          label: city,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SearchScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      )
+                      .toList(),
+                ),
               ],
             ),
           ),
