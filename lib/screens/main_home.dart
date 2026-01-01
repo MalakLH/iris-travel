@@ -37,11 +37,16 @@ class MainHomeScreen extends StatelessWidget {
 						_buildSectionTitle('Recently viewed'),
 						const SizedBox(height: 12),
 						_buildDestinationList([
-							const DestinationCard(
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushNamed(context, '/rome');
+
+                  },
+							  child: const DestinationCard(
 								imageUrl: 'assets/images/rome.jpg',
 								city: 'Rome',
 								country: 'Italy',
-							),
+							),),
 						]),
 						const SizedBox(height: 24),
 						_buildSectionTitle('Based on your search in Rome'),

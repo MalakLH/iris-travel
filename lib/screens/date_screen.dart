@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Interactive date range picker screen matching the provided design.
 class DateScreen extends StatefulWidget {
   const DateScreen({super.key});
 
@@ -36,70 +35,53 @@ class _DateScreenState extends State<DateScreen> {
   @override
   void initState() {
     super.initState();
-    // Default selection to match the reference design.
-    selectedStartDay = DateTime(2025, 8, 17);
-    selectedEndDay = DateTime(2025, 8, 25);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              _buildHeader(),
-              const SizedBox(height: 24),
-              _buildTitle(),
-              const SizedBox(height: 32),
-              _buildCalendarCard(),
-              const SizedBox(height: 32),
-              _buildContinueButton(),
-              const SizedBox(height: 32),
+      body: Container(
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.fromRGBO(233, 240, 248, 1.0),
+              Color.fromRGBO(249, 252, 255, 1.0),
+              Color.fromRGBO(233, 240, 248, 1.0),
             ],
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              children: [
+                Image.asset('assets/images/logo.png', height: 80),
+                const SizedBox(height: 20),
+                _buildTitle(),
+                const SizedBox(height: 32),
+                _buildCalendarCard(),
+                const SizedBox(height: 32),
+                _buildContinueButton(),
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const SizedBox(width: 60),
-              Image.asset(
-                'assets/images/logo.png',
-            height: 48,
-            fit: BoxFit.contain,
-          ),
-          TextButton(
-            onPressed: () {},
-            child: const Text(
-              'Skip',
-              style: TextStyle(
-                fontSize: 14,
-                color: Color(0xFF6B6B6B),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildTitle() {
-    return Column(
-      children: const [
+    return const Column(
+      children: [
         Text(
           "Let's go places",
           style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
             color: Colors.black,
           ),
           textAlign: TextAlign.center,
@@ -327,7 +309,9 @@ class _DateScreenState extends State<DateScreen> {
         width: double.infinity,
         height: 56,
         child: OutlinedButton(
-          onPressed: () {},
+          onPressed: () {
+            Navigator.pushReplacementNamed(context, '/home');
+          },
           style: OutlinedButton.styleFrom(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(28),
