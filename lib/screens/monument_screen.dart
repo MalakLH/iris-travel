@@ -8,7 +8,7 @@ class MonumentScreen extends StatefulWidget {
 }
 
 class _MonumentScreenState extends State<MonumentScreen> {
-  int _selectedIndex = 0;
+  int _selectedIndex = 1; // Set to 1 to match your footer code's currentIndex
 
   // Exact colors from your Figma screenshots
   static const Color figmaNavy = Color(0xFF112130);
@@ -69,26 +69,38 @@ class _MonumentScreenState extends State<MonumentScreen> {
     );
   }
 
-  // --- HEADER WITH TEXT OVER IMAGE ---
+  // --- HEADER WITH ENHANCED FADING ---
   Widget _buildSliverHeader() {
     return SliverAppBar(
       expandedHeight: 380,
       pinned: true,
       elevation: 0,
-      backgroundColor: Colors.white,
+      stretch: true,
+      backgroundColor: figmaNavy,
       leading: const BackButton(color: Colors.white),
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset('assets/images/Italy.jpg', fit: BoxFit.cover),
-            // Gradient to make the white text pop
+            // Using NetworkImage for demonstration so you can see the effect immediately
+            Image.network(
+              'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800',
+              fit: BoxFit.cover,
+            ),
+            // --- INCREASED FADING GRADIENT ---
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Colors.black.withOpacity(0.8)],
+                  // Added multiple stops to make the fade start earlier and feel deeper
+                  stops: const [0.0, 0.4, 0.7, 1.0],
+                  colors: [
+                    Colors.black.withOpacity(0.2), // Slight tint at top
+                    Colors.transparent, // Clear in upper middle
+                    Colors.black.withOpacity(0.6), // Start of the deep fade
+                    Colors.black.withOpacity(0.9), // Solid dark at the bottom
+                  ],
                 ),
               ),
             ),
@@ -130,7 +142,65 @@ class _MonumentScreenState extends State<MonumentScreen> {
     );
   }
 
-  // --- BOOKING ROW ---
+  // --- CUSTOM FOOTER AS REQUESTED ---
+  Widget _buildBottomNav() {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.fromRGBO(233, 240, 248, 1.0),
+            Color.fromRGBO(249, 252, 255, 1.0),
+            Color.fromRGBO(233, 240, 248, 1.0),
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Color.fromARGB(255, 195, 195, 195),
+            blurRadius: 10,
+            offset: Offset(0, -2),
+          ),
+        ],
+      ),
+      child: BottomNavigationBar(
+        backgroundColor: Colors.transparent,
+        type: BottomNavigationBarType.fixed,
+        currentIndex: _selectedIndex,
+        onTap: (i) => setState(() => _selectedIndex = i),
+        selectedItemColor: Colors.blue,
+        unselectedItemColor: Colors.grey,
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        elevation: 0,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.search),
+            label: 'Search',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_bag_outlined),
+            label: 'Trips',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.people_outline),
+            label: 'Friends',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            label: 'Account',
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- UI COMPONENTS ---
+
   Widget _buildBookingRow() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -160,7 +230,6 @@ class _MonumentScreenState extends State<MonumentScreen> {
     );
   }
 
-  // --- INFO CHIPS ---
   Widget _buildQuickInfoChips() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -189,7 +258,6 @@ class _MonumentScreenState extends State<MonumentScreen> {
     );
   }
 
-  // --- LIST HELPERS ---
   Widget _buildCheckList() {
     final items = [
       'Skip-the-line entrance',
@@ -242,7 +310,6 @@ class _MonumentScreenState extends State<MonumentScreen> {
     );
   }
 
-  // --- REVIEW ITEM ---
   Widget _buildReviewItem(String name, String date) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -271,18 +338,21 @@ class _MonumentScreenState extends State<MonumentScreen> {
     );
   }
 
-  // --- EXPERIENCE LIST (FIXED OVERFLOW) ---
   Widget _buildExperienceList() {
     return SizedBox(
-      height: 280, // Increased height to prevent overflow
+      height: 280,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
           _expCard('Park', 'Park Bella Ciao family fun', '1 day', '4\$',
-              'assets/images/barcelona.jpg'),
+              'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400'),
           const SizedBox(width: 16),
-          _expCard('Guided Tour', 'Colosseum: Underground Tour', '3 hours',
-              '55\$', 'assets/images/Italy.jpg'),
+          _expCard(
+              'Guided Tour',
+              'Colosseum: Underground Tour',
+              '3 hours',
+              '55\$',
+              'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400'),
         ],
       ),
     );
@@ -304,7 +374,7 @@ class _MonumentScreenState extends State<MonumentScreen> {
               ClipRRect(
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(16)),
-                child: Image.asset(img,
+                child: Image.network(img,
                     height: 120, width: 220, fit: BoxFit.cover),
               ),
               const Positioned(
@@ -350,7 +420,6 @@ class _MonumentScreenState extends State<MonumentScreen> {
     );
   }
 
-  // --- UTILS ---
   Widget _buildSectionTitle(String title) => Text(title,
       style: const TextStyle(
           fontSize: 18, fontWeight: FontWeight.bold, color: figmaNavy));
@@ -364,25 +433,6 @@ class _MonumentScreenState extends State<MonumentScreen> {
                 size: 14,
                 color: i < count ? figmaBurgundy : Colors.grey.shade300,
               )),
-    );
-  }
-
-  Widget _buildBottomNav() {
-    return BottomNavigationBar(
-      currentIndex: _selectedIndex,
-      onTap: (i) => setState(() => _selectedIndex = i),
-      type: BottomNavigationBarType.fixed,
-      selectedItemColor: Colors.blueAccent,
-      items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
-        BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.people_outline), label: 'Friends'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline), label: 'Account'),
-      ],
     );
   }
 }
