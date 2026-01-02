@@ -161,19 +161,14 @@ class RomeScreen extends StatelessWidget {
                     rating: 5.0,
                     price: '\$55',
                   ),
-                  GestureDetector(
-                  onTap: () {
-                    Navigator.pushNamed(context, '/monument');
-
-                  },
-                  child: const ActivityCard(
+                  const ActivityCard(
                     imagePath: 'assets/images/the_colosseum_rome_italy.jpg',
                     category: 'Ancient Tour',
                     title: 'Colosseum Tour',
                     duration: '3 hours',
                     rating: 5.0,
                     price: '\$45',
-                  ),),
+                  ),
                 ],
               ),
 
