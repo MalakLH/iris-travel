@@ -31,7 +31,7 @@ class SignUpScreen extends StatelessWidget {
 								textColor: Colors.black,
 								borderColor: Colors.black,
 								onPressed: () {
-									Navigator.pushReplacementNamed(context, '/login');
+									Navigator.pushReplacementNamed(context, '/cities');
 								},
 							),
 							const SizedBox(height: 24.0),

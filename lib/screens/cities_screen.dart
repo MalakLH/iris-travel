@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
 import '../data/cities.dart';
 import '../widgets/city_chip.dart';
-import 'package:iris_travel/screens/search_screen.dart';
+import './date_screen.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+class CitiesScreen extends StatelessWidget {
+  const CitiesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
+
+      // AppBar (Barre du haut)
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        
+      ),
+
       body: Container(
+        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -49,10 +59,10 @@ class HomeScreen extends StatelessWidget {
                         (city) => CityChip(
                           label: city,
                           onTap: () {
-                            Navigator.push(
+                            Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const SearchScreen(),
+                                builder: (context) => const DateScreen(),
                               ),
                             );
                           },
@@ -60,6 +70,9 @@ class HomeScreen extends StatelessWidget {
                       )
                       .toList(),
                 ),
+
+                const SizedBox(height: 20),
+
               ],
             ),
           ),

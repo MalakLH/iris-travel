@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'sign_in.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -57,7 +56,7 @@ class LoginScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: Text(
-                    "Log in",
+                    "Sign in",
                     style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -69,9 +68,7 @@ class LoginScreen extends StatelessWidget {
 
                 TextButton(
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
-                    );
+                    Navigator.pushReplacementNamed(context, '/sign_up');
                   },
                   child: Text(
                     "I don't have an account",

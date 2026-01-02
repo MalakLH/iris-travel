@@ -13,7 +13,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Iris Travel',
       debugShowCheckedModeBanner: false,
-      initialRoute: '/',
+      initialRoute: '/main-home',
       routes: appRoutes,
     );
   }
