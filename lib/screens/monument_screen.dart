@@ -142,7 +142,7 @@ class _MonumentScreenState extends State<MonumentScreen> {
     );
   }
 
-  // --- CUSTOM FOOTER AS REQUESTED ---
+  // --- FUNCTIONAL FOOTER WITH NAVIGATION ---
   Widget _buildBottomNav() {
     return Container(
       decoration: const BoxDecoration(
@@ -167,7 +167,26 @@ class _MonumentScreenState extends State<MonumentScreen> {
         backgroundColor: Colors.transparent,
         type: BottomNavigationBarType.fixed,
         currentIndex: _selectedIndex,
-        onTap: (i) => setState(() => _selectedIndex = i),
+        onTap: (index) {
+          setState(() => _selectedIndex = index);
+          switch (index) {
+            case 0:
+              Navigator.pushNamed(context, '/home');
+              break;
+            case 1:
+              Navigator.pushNamed(context, '/search');
+              break;
+            case 2:
+              Navigator.pushNamed(context, '/trips');
+              break;
+            case 3:
+              Navigator.pushNamed(context, '/friends');
+              break;
+            case 4:
+              Navigator.pushNamed(context, '/account');
+              break;
+          }
+        },
         selectedItemColor: Colors.blue,
         unselectedItemColor: Colors.grey,
         showSelectedLabels: true,
