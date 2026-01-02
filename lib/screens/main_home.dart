@@ -53,7 +53,7 @@ class MainHomeScreen extends StatelessWidget {
 						const SizedBox(height: 12),
 						_buildActivityList([
 							const ActivityCard(
-								imageUrl: 'assets/images/park.jpg',
+								imagePath: 'assets/images/park.jpg',
 								category: 'Park',
 								title: 'Park Bella Ciao to have fun and chill with your family',
 								duration: '1 day',
@@ -61,7 +61,7 @@ class MainHomeScreen extends StatelessWidget {
 								price: '4\$',
 							),
 							const ActivityCard(
-								imageUrl: 'assets/images/guided.jpg',
+								imagePath: 'assets/images/guided.jpg',
 								category: 'Guided Tour',
 								title: 'Colosseum : Underground and Ancient Rome Tour',
 								duration: '3 hours',
@@ -74,7 +74,7 @@ class MainHomeScreen extends StatelessWidget {
 						const SizedBox(height: 12),
 						_buildActivityList([
 							const ActivityCard(
-								imageUrl: 'assets/images/guided tour.jpg',
+								imagePath: 'assets/images/guided tour.jpg',
 								category: 'Guided Tour',
 								title: 'Milan : Milan Cathedral Direct Entrance',
 								duration: '2 hours',
@@ -82,7 +82,7 @@ class MainHomeScreen extends StatelessWidget {
 								price: '32\$',
 							),
 							const ActivityCard(
-								imageUrl: 'assets/images/class.jpg',
+								imagePath: 'assets/images/class.jpg',
 								category: 'Class - Small Group',
 								title: 'Napolitan Secrets : Pasta & Tiramissu Class',
 								duration: '3 hours',
@@ -95,7 +95,7 @@ class MainHomeScreen extends StatelessWidget {
 						const SizedBox(height: 12),
 						_buildActivityList([
 							const ActivityCard(
-								imageUrl: 'assets/images/rocks.jpg',
+								imagePath: 'assets/images/rocks.jpg',
 								category: 'Guided Tour',
 								title: 'From Denver: Red Rocks , Evergreen, and Echo Lake Tour',
 								duration: '3 hours',
@@ -103,7 +103,7 @@ class MainHomeScreen extends StatelessWidget {
 								price: '43\$',
 							),
 							const ActivityCard(
-								imageUrl: 'assets/images/palau.jpg',
+								imagePath: 'assets/images/palau.jpg',
 								category: 'Guided Tour',
 								title: 'Barcelona : Paulu de la Musica guided tour',
 								duration: '2 hours',
@@ -212,7 +212,7 @@ class MainHomeScreen extends StatelessWidget {
 								),
 							],
 						),
-						child: Row(
+						child: const Row(
 							children: const [
 								Icon(Icons.search, color: Colors.grey),
 								SizedBox(width: 12),
