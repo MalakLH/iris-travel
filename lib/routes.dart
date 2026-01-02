@@ -6,6 +6,8 @@ import 'screens/sign_up.dart';
 import 'screens/account_screen.dart';
 import 'screens/main_home.dart';
 import 'screens/search_screen.dart';
+import 'screens/friends_screen_new.dart';
+import 'screens/monument_screen.dart';
 import 'screens/my_trip_screen.dart';
 import 'screens/rome_screen.dart';
 
@@ -16,6 +18,8 @@ final Map<String, WidgetBuilder> appRoutes = {
   '/cities': (context) => const CitiesScreen(),
   '/sign_up': (context) => const SignUpScreen(),
   '/search': (context) => const SearchScreen(),
+  '/friends': (context) => const FriendsScreenNew(),
+  '/monument': (context) => const MonumentScreen(),
   '/home': (context) => const MainHomeScreen(),
   '/account': (context) => const AccountScreen(),
   '/trips': (context) => const MyTripsScreen(),

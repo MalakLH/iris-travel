@@ -75,6 +75,7 @@ class LoginScreen extends StatelessWidget {
                     style: TextStyle(color: lightBlueLink),
                   ),
                 ),
+                const SizedBox(height: 8),
               ],
             ),
           ),

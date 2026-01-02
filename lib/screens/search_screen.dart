@@ -154,22 +154,24 @@ class SearchScreen extends StatelessWidget {
                 onTap: (index) {
                   switch (index) {
                     case 0:
-                      Navigator.pushNamed(context, '/home');
+                      Navigator.pushReplacementNamed(context, '/home');
                       break;
                     case 1:
-                      Navigator.pushNamed(context, '/search');
+                      // already on search
                       break;
                     case 2:
-                      Navigator.pushNamed(context, '/trips');
+                      // trips route not implemented yet - fallback to home
+                      Navigator.pushReplacementNamed(context, '/home');
                       break;
                     case 3:
-                      Navigator.pushNamed(context, '/friends');
+                      Navigator.pushReplacementNamed(context, '/friends');
                       break;
                     case 4:
-                      Navigator.pushNamed(context, '/account');
+                      // account route not implemented - fallback to home
+                      Navigator.pushReplacementNamed(context, '/home');
                       break;
-                      }
-                    },
+                  }
+                },
                 items: const [
                   BottomNavigationBarItem(
                     icon: Icon(Icons.home_outlined),
