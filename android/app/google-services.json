@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "539833225120",
+    "project_id": "iris-travel-27cea",
+    "storage_bucket": "iris-travel-27cea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:539833225120:android:35048a725f739623e81ec5",
+        "android_client_info": {
+          "package_name": "com.example.iris_travel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBv0ILzRNcY1QbstB13-iIjV0AeczcZqjA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
