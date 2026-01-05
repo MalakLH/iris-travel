@@ -1,95 +1,86 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-class FriendsScreenNew extends StatelessWidget {
-  const FriendsScreenNew({super.key});
+class FriendsScreen extends StatefulWidget {
+  const FriendsScreen({super.key});
 
-  // Figma-specific color constants
+  @override
+  State<FriendsScreen> createState() => _FriendsScreenState();
+}
+
+class _FriendsScreenState extends State<FriendsScreen> {
   static const Color figmaNavy = Color(0xFF112130);
   static const Color figmaGreyText = Color(0xFF64748B);
   static const Color figmaBg = Color(0xFFF8FAFC);
 
-  // List of "True Images" for the friends section
-  static const List<Map<String, dynamic>> sampleFriends = [
-    {
-      'name': 'Ariana Grande',
-      'trips': 1,
-      'avatar':
-          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150'
-    },
-    {
-      'name': 'Julian Casablancas',
-      'trips': 1,
-      'avatar':
-          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150'
-    },
-    {
-      'name': 'Sharukhan',
-      'trips': 0,
-      'avatar':
-          'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150'
-    },
-    {
-      'name': 'Shirine Wahab',
-      'trips': 3,
-      'avatar':
-          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
-    },
-  ];
+  final TextEditingController _searchController = TextEditingController();
+  bool _isLoading = false;
+
+  Future<void> _addFriend() async {
+    final String email = _searchController.text.trim();
+    if (email.isEmpty) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      final currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser == null) return;
+
+      final userQuery = await FirebaseFirestore.instance
+          .collection('users')
+          .where('email', isEqualTo: email)
+          .get();
+
+      if (userQuery.docs.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text("Utilisateur non trouvé avec cet email.")),
+        );
+      } else {
+        final friendDoc = userQuery.docs.first;
+        final friendData = friendDoc.data();
+
+        if (friendDoc.id == currentUser.uid) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text("Vous ne pouvez pas vous ajouter vous-même.")),
+          );
+          return;
+        }
+
+        // Utilisation de displayName et photoUrl de TA base de données
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(currentUser.uid)
+            .collection('friends')
+            .doc(friendDoc.id)
+            .set({
+          'name': friendData['displayName'] ?? 'Ami sans nom',
+          'avatar': friendData['photoUrl'] ??
+              'https://ui-avatars.com/api/?name=${friendData['displayName']}',
+          'email': friendData['email'],
+          'addedAt': FieldValue.serverTimestamp(),
+          'trips': 0,
+        });
+
+        _searchController.clear();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Ami ajouté !")),
+        );
+      }
+    } catch (e) {
+      print("Erreur: $e");
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // True Images for the collaborators stack
-    final collaborators = [
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100',
-      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100',
-      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100',
-      'https://images.unsplash.com/photo-1552058544-f2b08422138a?w=100',
-    ];
-
     return Scaffold(
       backgroundColor: figmaBg,
-      // --- INTEGRATED CUSTOM FOOTER CODE ---
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.fromRGBO(233, 240, 248, 1.0),
-              Color.fromRGBO(249, 252, 255, 1.0),
-              Color.fromRGBO(233, 240, 248, 1.0),
-            ],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Color.fromARGB(255, 195, 195, 195),
-              blurRadius: 10,
-              offset: Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          backgroundColor: Colors.transparent,
-          type: BottomNavigationBarType.fixed,
-          currentIndex: 3, // Set to 3 to highlight "Friends" as active
-          selectedItemColor: Colors.blue,
-          unselectedItemColor: Colors.grey,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          elevation: 0,
-          items: const [
-            BottomNavigationBarItem(
-                icon: Icon(Icons.home_outlined), label: 'Home'),
-            BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.people_outline), label: 'Friends'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.person_outline), label: 'Account'),
-          ],
-        ),
-      ),
+      bottomNavigationBar: _buildBottomNav(),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -97,50 +88,51 @@ class FriendsScreenNew extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('Add a friend:',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: figmaNavy)),
+                  style:
+                      TextStyle(fontWeight: FontWeight.bold, color: figmaNavy)),
               const SizedBox(height: 12),
-
-              // Capsule Search Bar
               TextField(
+                controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: 'Add friend by ID',
-                  hintStyle:
-                      const TextStyle(color: figmaGreyText, fontSize: 14),
+                  hintText: 'Enter friend email',
                   prefixIcon: const Icon(Icons.search, color: figmaNavy),
+                  suffixIcon: _isLoading
+                      ? const CircularProgressIndicator()
+                      : IconButton(
+                          icon:
+                              const Icon(Icons.add_circle, color: Colors.blue),
+                          onPressed: _addFriend),
                   filled: true,
                   fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 0),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: figmaNavy, width: 1.0),
+                    borderSide: const BorderSide(color: figmaNavy),
                   ),
                 ),
               ),
-
               const SizedBox(height: 30),
-              const Text('Upcoming trips:',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: figmaNavy)),
+              const Text('My Friends:',
+                  style:
+                      TextStyle(fontWeight: FontWeight.bold, color: figmaNavy)),
               const SizedBox(height: 12),
-
-              // Trip Card
-              _buildTripCard(collaborators),
-
-              const SizedBox(height: 30),
-              const Text('Friends:',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: figmaNavy)),
-              const SizedBox(height: 12),
-
-              // Friends List
-              ...sampleFriends.map((f) => _buildFriendItem(f)),
+              StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(FirebaseAuth.instance.currentUser?.uid)
+                    .collection('friends')
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData)
+                    return const Center(child: CircularProgressIndicator());
+                  final friends = snapshot.data!.docs;
+                  return Column(
+                    children: friends
+                        .map((doc) => _buildFriendItem(
+                            doc.data() as Map<String, dynamic>))
+                        .toList(),
+                  );
+                },
+              ),
             ],
           ),
         ),
@@ -148,113 +140,40 @@ class FriendsScreenNew extends StatelessWidget {
     );
   }
 
-  Widget _buildTripCard(List<String> collaborators) {
+  Widget _buildFriendItem(Map<String, dynamic> f) {
     return Container(
-      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: figmaNavy, width: 1.0),
         color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: figmaNavy),
       ),
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          const Text(
-            'The trip that left the group chat',
-            style: TextStyle(
-                fontWeight: FontWeight.bold, fontSize: 16, color: figmaNavy),
-          ),
-          const SizedBox(height: 16),
-          const Text('Collaborators:',
-              style: TextStyle(
-                  fontWeight: FontWeight.bold, fontSize: 13, color: figmaNavy)),
-          const SizedBox(height: 10),
-
-          // Overlapping Avatar Stack with True Images
-          SizedBox(
-            height: 40,
-            child: Stack(
-              children: List.generate(collaborators.length, (i) {
-                return Positioned(
-                  left: i * 28.0,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                    child: CircleAvatar(
-                      radius: 18,
-                      backgroundImage: NetworkImage(collaborators[i]),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-
-          const SizedBox(height: 20),
-          Row(
-            children: const [
-              Text('Total budget: ',
-                  style: TextStyle(color: figmaNavy, fontSize: 13)),
-              Text('3000\$',
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: figmaNavy)),
-              Spacer(),
-              Text('Budget left: ',
-                  style: TextStyle(color: figmaNavy, fontSize: 13)),
-              Text('1200\$',
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: figmaNavy)),
-            ],
-          ),
+          CircleAvatar(backgroundImage: NetworkImage(f['avatar'])),
+          const SizedBox(width: 14),
+          Text(f['name'],
+              style: const TextStyle(
+                  fontWeight: FontWeight.bold, color: figmaNavy)),
         ],
       ),
     );
   }
 
-  Widget _buildFriendItem(Map<String, dynamic> f) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: figmaNavy, width: 1.0),
-        color: Colors.white,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundImage: NetworkImage(f['avatar'] as String),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              f['name'] as String,
-              style: const TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.bold, color: figmaNavy),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Text('trips together:',
-                  style: TextStyle(color: figmaNavy, fontSize: 11)),
-              Text('${f['trips']}',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: figmaNavy)),
-            ],
-          ),
-        ],
-      ),
+  Widget _buildBottomNav() {
+    return BottomNavigationBar(
+      currentIndex: 3,
+      selectedItemColor: Colors.blue,
+      unselectedItemColor: Colors.grey,
+      type: BottomNavigationBarType.fixed,
+      items: const [
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+        BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+        BottomNavigationBarItem(icon: Icon(Icons.card_travel), label: 'Trips'),
+        BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Friends'),
+        BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Account'),
+      ],
     );
   }
 }
