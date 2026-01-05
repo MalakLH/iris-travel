@@ -163,10 +163,21 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
   Widget _buildBottomNav() {
     return BottomNavigationBar(
-      currentIndex: 3,
+      currentIndex: 3, // L'index 3 correspond à 'Friends'
       selectedItemColor: Colors.blue,
       unselectedItemColor: Colors.grey,
       type: BottomNavigationBarType.fixed,
+      // --- AJOUT DE LA LOGIQUE DE NAVIGATION ICI ---
+      onTap: (index) {
+        // Si on clique sur l'onglet où on est déjà (Friends), on ne fait rien
+        if (index == 3) return;
+
+        final routes = ['/home', '/search', '/trips', '/friends', '/account'];
+
+        // On navigue vers la route correspondante
+        Navigator.pushNamed(context, routes[index]);
+      },
+      // ----------------------------------------------
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
         BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
