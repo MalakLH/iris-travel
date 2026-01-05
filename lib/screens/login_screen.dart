@@ -1,10 +1,70 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
   final Color darkBlue = const Color(0xFF1A2B48);
   final Color lightBlueLink = const Color(0xFF6BA2D4);
+
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text.trim(),
+      );
+      // On success, navigate to home
+      if (mounted) {
+        Navigator.pushReplacementNamed(context, '/home');
+      }
+    } on FirebaseAuthException catch (e) {
+      String message;
+      if (e.code == 'user-not-found') {
+        message = 'No user found for that email.';
+      } else if (e.code == 'wrong-password') {
+        message = 'Wrong password provided for that user.';
+      } else {
+        message = 'An error occurred. Please try again.';
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('An unexpected error occurred.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,19 +95,17 @@ class LoginScreen extends StatelessWidget {
                 const SizedBox(height: 60),
 
                 _buildLabel("Email"),
-                _buildInputField(obscure: false),
+                _buildInputField(controller: _emailController, obscure: false),
 
                 const SizedBox(height: 20),
 
                 _buildLabel("Password"),
-                _buildInputField(obscure: true),
+                _buildInputField(controller: _passwordController, obscure: true),
 
                 const SizedBox(height: 40),
 
                 OutlinedButton(
-                  onPressed: () {
-                    Navigator.pushReplacementNamed(context, '/home');
-                  },
+                  onPressed: _isLoading ? null : () => _signIn(),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: darkBlue),
                     shape: RoundedRectangleBorder(
@@ -55,13 +113,15 @@ class LoginScreen extends StatelessWidget {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: Text(
-                    "Sign in",
-                    style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: darkBlue),
-                  ),
+                  child: _isLoading
+                      ? const CircularProgressIndicator()
+                      : Text(
+                          "Sign in",
+                          style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: darkBlue),
+                        ),
                 ),
 
                 const SizedBox(height: 20),
@@ -91,7 +151,8 @@ class LoginScreen extends StatelessWidget {
             color: darkBlue, fontWeight: FontWeight.w600, fontSize: 16),
       );
 
-  Widget _buildInputField({required bool obscure}) => TextField(
+  Widget _buildInputField({required TextEditingController controller, required bool obscure}) => TextField(
+        controller: controller,
         obscureText: obscure,
         decoration: InputDecoration(
           filled: true,
