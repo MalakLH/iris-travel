@@ -23,6 +23,36 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  // --- NEW: PASSWORD RESET LOGIC ---
+  Future<void> _passwordReset() async {
+    final email = _emailController.text.trim();
+
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content:
+                Text('Please enter your email above to reset your password.')),
+      );
+      return;
+    }
+
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Password reset link sent! Check your email.')),
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message ?? 'An error occurred')),
+        );
+      }
+    }
+  }
+
   Future<void> _signIn() async {
     setState(() {
       _isLoading = true;
@@ -33,7 +63,6 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-      // On success, navigate to home
       if (mounted) {
         Navigator.pushReplacementNamed(context, '/home');
       }
@@ -47,15 +76,8 @@ class _LoginScreenState extends State<LoginScreen> {
         message = 'An error occurred. Please try again.';
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('An unexpected error occurred.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       if (mounted) {
@@ -81,77 +103,96 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         ),
-        child: SafeArea( 
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 30),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Image.asset('assets/images/logo.png', height: 100),
-                ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 30),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Image.asset('assets/images/logo.png',
+                        height: 100,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.travel_explore, size: 100)),
+                  ),
 
-                const SizedBox(height: 60),
+                  const SizedBox(height: 60),
 
-                _buildLabel("Email"),
-                _buildInputField(controller: _emailController, obscure: false),
+                  _buildLabel("Email"),
+                  _buildInputField(
+                      controller: _emailController, obscure: false),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-                _buildLabel("Password"),
-                _buildInputField(controller: _passwordController, obscure: true),
+                  _buildLabel("Password"),
+                  _buildInputField(
+                      controller: _passwordController, obscure: true),
 
-                const SizedBox(height: 40),
-
-                OutlinedButton(
-                  onPressed: _isLoading ? null : () => _signIn(),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: darkBlue),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                  // --- ADDED: FORGOT PASSWORD BUTTON ---
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: _passwordReset,
+                      child: Text(
+                        "Forgot Password?",
+                        style: TextStyle(color: lightBlueLink, fontSize: 14),
+                      ),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: _isLoading
-                      ? const CircularProgressIndicator()
-                      : Text(
-                          "Sign in",
-                          style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: darkBlue),
-                        ),
-                ),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-                TextButton(
-                  onPressed: () {
-                    Navigator.pushReplacementNamed(context, '/sign_up');
-                  },
-                  child: Text(
-                    "I don't have an account",
-                    style: TextStyle(color: lightBlueLink),
+                  OutlinedButton(
+                    onPressed: _isLoading ? null : () => _signIn(),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: darkBlue),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30)),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : Text("Sign in",
+                            style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: darkBlue)),
                   ),
-                ),
-                const SizedBox(height: 8),
-              ],
+
+                  const SizedBox(height: 20),
+
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pushReplacementNamed(context, '/sign_up');
+                    },
+                    child: Text(
+                      "I don't have an account",
+                      style: TextStyle(color: lightBlueLink),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-      )
     );
   }
 
-  Widget _buildLabel(String text) => Text(
-        text,
-        style: TextStyle(
-            color: darkBlue, fontWeight: FontWeight.w600, fontSize: 16),
+  Widget _buildLabel(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 8.0, left: 4),
+        child: Text(text,
+            style: TextStyle(
+                color: darkBlue, fontWeight: FontWeight.w600, fontSize: 16)),
       );
 
-  Widget _buildInputField({required TextEditingController controller, required bool obscure}) => TextField(
+  Widget _buildInputField(
+          {required TextEditingController controller, required bool obscure}) =>
+      TextField(
         controller: controller,
         obscureText: obscure,
         decoration: InputDecoration(
@@ -161,6 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide.none, // Cleaner look
           ),
         ),
       );
