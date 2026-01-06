@@ -24,8 +24,8 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       // 3. Tip: Usually you want to start at '/login'
       // unless you are checking if the user is already signed in.
-      initialRoute: '/login',
-      routes: appRoutes,
+      initialRoute: '/',
+      onGenerateRoute: AppRouter.generateRoute,
     );
   }
 }

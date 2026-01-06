@@ -237,12 +237,26 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  Widget _buildBottomNav(BuildContext context) {
-    return BottomNavigationBar(
+Widget _buildBottomNav(BuildContext context) {
+  return Container(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color.fromRGBO(233, 240, 248, 1.0),
+          Color.fromRGBO(249, 252, 255, 1.0),
+          Color.fromRGBO(233, 240, 248, 1.0),
+        ],
+      ),
+    ),
+    child: BottomNavigationBar(
       currentIndex: 4,
       type: BottomNavigationBarType.fixed,
       selectedItemColor: Colors.blue,
       unselectedItemColor: Colors.grey,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       onTap: (index) {
         final routes = ['/home', '/search', '/trips', '/friends', '/account'];
         Navigator.pushNamed(context, routes[index]);
@@ -256,6 +270,7 @@ class _AccountScreenState extends State<AccountScreen> {
             icon: Icon(Icons.people_outline), label: 'Friends'),
         BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Account'),
       ],
-    );
-  }
+    ),
+  );
+}
 }
