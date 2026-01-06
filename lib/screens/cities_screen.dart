@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import '../data/cities.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../widgets/city_chip.dart';
-import './date_screen.dart';
+import 'city_detail_screen.dart';
+// Importe ton fichier home_screen ici si tu en as déjà un
+import 'main_home.dart';
 
 class CitiesScreen extends StatelessWidget {
   const CitiesScreen({super.key});
@@ -10,71 +12,96 @@ class CitiesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-
-      // AppBar (Barre du haut)
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        
-      ),
-
       body: Container(
-        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color.fromRGBO(233, 240, 248, 1.0),
-              Color.fromRGBO(249, 252, 255, 1.0),
-              Color.fromRGBO(233, 240, 248, 1.0),
-            ],
+            colors: [Color(0xFFE9F0F8), Color(0xFFF9FCFF)],
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                Image.asset('assets/images/logo.png', height: 120),
+          child: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance.collection('cities').snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-                const SizedBox(height: 20),
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return const Center(
+                  child: Text("Aucune ville trouvée dans la base de données."),
+                );
+              }
 
-                const Text(
-                  "Let's go places",
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+              final cityDocs = snapshot.data!.docs;
 
-                const SizedBox(height: 30),
+              return SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                child: Column(
+                  children: [
+                    // --- BOUTON SKIP AJOUTÉ ICI ---
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: TextButton(
+                        onPressed: () {
+                          // Remplace '/home' par le nom de ta route d'accueil
+                          // ou utilise Navigator.push vers ton HomeScreen()
+                          Navigator.pushReplacementNamed(context, '/home');
+                        },
+                        child: const Text(
+                          "Skip",
+                          style: TextStyle(
+                            color: Colors.blueAccent,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                    // ------------------------------
 
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 16,
-                  alignment: WrapAlignment.center,
-                  children: cities
-                      .map(
-                        (city) => CityChip(
-                          label: city,
+                    const SizedBox(height: 10),
+                    Image.asset(
+                      'assets/images/logo.png',
+                      height: 100,
+                      errorBuilder: (context, error, stackTrace) => const Icon(
+                          Icons.travel_explore,
+                          size: 80,
+                          color: Colors.blueAccent),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      "Let's go places",
+                      style:
+                          TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 30),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 16,
+                      alignment: WrapAlignment.center,
+                      children: cityDocs.map((doc) {
+                        final data = doc.data() as Map<String, dynamic>;
+                        return CityChip(
+                          label: data['name'] ?? '',
                           onTap: () {
-                            Navigator.pushReplacement(
+                            Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const DateScreen(),
+                                builder: (context) =>
+                                    CityDetailScreen(cityData: data),
                               ),
                             );
                           },
-                        ),
-                      )
-                      .toList(),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 20),
-
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),

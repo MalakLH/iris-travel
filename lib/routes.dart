@@ -6,11 +6,11 @@ import 'screens/sign_up.dart';
 import 'screens/account_screen.dart';
 import 'screens/main_home.dart';
 import 'screens/search_screen.dart';
-
 import 'screens/friends_screen_new.dart';
 import 'screens/monument_screen.dart';
 import 'screens/my_trip_screen.dart';
-import 'screens/rome_screen.dart';
+// On garde l'import au cas où, mais on ne l'utilise pas dans la Map ci-dessous
+import 'screens/city_detail_screen.dart';
 
 final Map<String, WidgetBuilder> appRoutes = {
   '/': (context) => const LoadingScreen(),
@@ -23,5 +23,4 @@ final Map<String, WidgetBuilder> appRoutes = {
   '/home': (context) => const MainHomeScreen(),
   '/account': (context) => const AccountScreen(),
   '/trips': (context) => const MyTripsScreen(),
-  '/rome': (context) => const RomeScreen(),
 };

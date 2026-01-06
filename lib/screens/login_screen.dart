@@ -23,7 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  // --- NEW: PASSWORD RESET LOGIC ---
+  // --- PASSWORD RESET LOGIC ---
   Future<void> _passwordReset() async {
     final email = _emailController.text.trim();
 
@@ -53,7 +53,16 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  // --- UPDATED SIGN IN LOGIC ---
   Future<void> _signIn() async {
+    if (_emailController.text.trim().isEmpty ||
+        _passwordController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill in all fields')),
+      );
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
@@ -63,8 +72,10 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
+
       if (mounted) {
-        Navigator.pushReplacementNamed(context, '/home');
+        // Redirection vers l'écran des villes après connexion réussie
+        Navigator.pushReplacementNamed(context, '/cities');
       }
     } on FirebaseAuthException catch (e) {
       String message;
@@ -73,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
       } else if (e.code == 'wrong-password') {
         message = 'Wrong password provided for that user.';
       } else {
-        message = 'An error occurred. Please try again.';
+        message = 'Authentication failed. Please check your credentials.';
       }
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -111,25 +122,25 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: Image.asset('assets/images/logo.png',
-                        height: 100,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Icon(Icons.travel_explore, size: 100)),
+                    child: Image.asset(
+                      'assets/images/logo.png',
+                      height: 100,
+                      errorBuilder: (context, error, stackTrace) => const Icon(
+                          Icons.travel_explore,
+                          size: 100,
+                          color: Color(0xFF1A2B48)),
+                    ),
                   ),
-
                   const SizedBox(height: 60),
-
                   _buildLabel("Email"),
                   _buildInputField(
-                      controller: _emailController, obscure: false),
-
+                      controller: _emailController,
+                      obscure: false,
+                      keyboardType: TextInputType.emailAddress),
                   const SizedBox(height: 20),
-
                   _buildLabel("Password"),
                   _buildInputField(
                       controller: _passwordController, obscure: true),
-
-                  // --- ADDED: FORGOT PASSWORD BUTTON ---
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
@@ -140,11 +151,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 20),
-
                   OutlinedButton(
-                    onPressed: _isLoading ? null : () => _signIn(),
+                    onPressed: _isLoading ? null : _signIn,
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: darkBlue),
                       shape: RoundedRectangleBorder(
@@ -162,9 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 fontWeight: FontWeight.bold,
                                 color: darkBlue)),
                   ),
-
                   const SizedBox(height: 20),
-
                   TextButton(
                     onPressed: () {
                       Navigator.pushReplacementNamed(context, '/sign_up');
@@ -191,10 +198,13 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
   Widget _buildInputField(
-          {required TextEditingController controller, required bool obscure}) =>
+          {required TextEditingController controller,
+          required bool obscure,
+          TextInputType keyboardType = TextInputType.text}) =>
       TextField(
         controller: controller,
         obscureText: obscure,
+        keyboardType: keyboardType,
         decoration: InputDecoration(
           filled: true,
           fillColor: Colors.white,
@@ -202,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: BorderSide.none, // Cleaner look
+            borderSide: BorderSide.none,
           ),
         ),
       );
