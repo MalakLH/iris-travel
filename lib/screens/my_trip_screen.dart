@@ -14,7 +14,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   static const Color burgundyColor = Color.fromARGB(255, 124, 3, 3);
   int _selectedTab = 0; // 0 = Upcoming, 1 = Completed
 
-  // FONCTION POUR LIRE LES DATES (SUPPORT TIMESTAMP ET STRING)
+  // Fonction pour parser les dates Firestore
   DateTime? _parseFirebaseDate(dynamic dateField) {
     if (dateField == null) return null;
     if (dateField is Timestamp) return dateField.toDate();
@@ -34,10 +34,23 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     final DateTime now = DateTime.now();
 
     return Scaffold(
-      // CORRECTION : On assigne ici la fonction à la propriété du Scaffold
+      // On utilise pushNamed au lieu de pushReplacementNamed
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          // VERIFICATION CRITIQUE : Assure-toi qu'il n'y a PAS de 's' ici.
+          Navigator.pushNamed(context, '/date');
+        },
+        backgroundColor: burgundyColor,
+        icon: const Icon(Icons.add, color: Colors.white),
+        label: const Text("Add a Trip",
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+      ),
+
       bottomNavigationBar: _buildBottomNav(context),
+
       body: Container(
-        height: double.infinity,
+        // Correction de l'overflow : utilisation de BoxConstraints au lieu de double.infinity
+        constraints: const BoxConstraints.expand(),
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -59,7 +72,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 ),
               ),
 
-              // ONGLES (Upcoming / Completed)
+              // Onglets
               Container(
                 margin:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -75,6 +88,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 ),
               ),
 
+              // Liste des voyages
               Expanded(
                 child: StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance
@@ -89,14 +103,12 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                     }
 
                     if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                      return const Center(child: Text("No trips found."));
+                      return _buildEmptyState();
                     }
 
-                    // FILTRAGE LOGIQUE POUR LES ONGLETS
                     final filteredDocs = snapshot.data!.docs.where((doc) {
                       final data = doc.data() as Map<String, dynamic>;
                       DateTime? endDate = _parseFirebaseDate(data['endDate']);
-
                       if (endDate == null) return _selectedTab == 0;
 
                       if (_selectedTab == 0) {
@@ -109,14 +121,11 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       }
                     }).toList();
 
-                    if (filteredDocs.isEmpty) {
-                      return const Center(
-                          child: Text("No trips in this category."));
-                    }
+                    if (filteredDocs.isEmpty) return _buildEmptyState();
 
                     return ListView.builder(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 10),
+                      padding: const EdgeInsets.only(
+                          left: 20, right: 20, top: 10, bottom: 100),
                       itemCount: filteredDocs.length,
                       itemBuilder: (context, index) {
                         final data =
@@ -134,6 +143,23 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     );
   }
 
+  // --- WIDGETS DE SOUTIEN ---
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.map_outlined,
+              size: 80, color: Colors.grey.withOpacity(0.5)),
+          const SizedBox(height: 10),
+          const Text("No trips found.",
+              style: TextStyle(color: Colors.grey, fontSize: 16)),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTripCard(Map<String, dynamic> trip) {
     String name = trip['cityName'] ?? trip['city'] ?? 'Unknown City';
     String imageUrl = trip['cityImage'] ??
@@ -143,7 +169,6 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     String startStr = trip['startDate'] is Timestamp
         ? DateFormat('dd MMM yyyy').format(trip['startDate'].toDate())
         : (trip['startDate']?.toString() ?? '--');
-
     String endStr = trip['endDate'] is Timestamp
         ? DateFormat('dd MMM yyyy').format(trip['endDate'].toDate())
         : (trip['endDate']?.toString() ?? '--');
@@ -236,51 +261,26 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   }
 
   Widget _buildBottomNav(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black12, blurRadius: 10, offset: Offset(0, -2)),
-        ],
-      ),
-      child: BottomNavigationBar(
-        backgroundColor: Colors.white,
-        type: BottomNavigationBarType.fixed,
-        currentIndex: 2, // Index 2 = Trips (le sac)
-        selectedItemColor: Colors.blueAccent,
-        unselectedItemColor: Colors.grey,
-        elevation: 0,
-        onTap: (index) {
-          switch (index) {
-            case 0:
-              Navigator.pushReplacementNamed(context, '/home');
-              break;
-            case 1:
-              Navigator.pushReplacementNamed(context, '/search');
-              break;
-            case 2:
-              /* Déjà ici */ break;
-            case 3:
-              Navigator.pushReplacementNamed(context, '/friends');
-              break;
-            case 4:
-              Navigator.pushReplacementNamed(context, '/account');
-              break;
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.people_outline), label: 'Friends'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline), label: 'Account'),
-        ],
-      ),
+    return BottomNavigationBar(
+      backgroundColor: Colors.white,
+      type: BottomNavigationBarType.fixed,
+      currentIndex: 2,
+      onTap: (index) {
+        if (index == 0) Navigator.pushReplacementNamed(context, '/home');
+        if (index == 1) Navigator.pushReplacementNamed(context, '/search');
+        if (index == 3) Navigator.pushReplacementNamed(context, '/friends');
+        if (index == 4) Navigator.pushReplacementNamed(context, '/account');
+      },
+      items: const [
+        BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
+        BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.people_outline), label: 'Friends'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline), label: 'Account'),
+      ],
     );
   }
 }

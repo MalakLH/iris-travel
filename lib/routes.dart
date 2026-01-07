@@ -10,13 +10,12 @@ import 'screens/friends_screen_new.dart';
 import 'screens/monument_screen.dart';
 import 'screens/my_trip_screen.dart';
 import 'screens/date_screen.dart';
-import 'screens/city_detail_screen.dart';
 
+// Définition globale des routes
 final Map<String, WidgetBuilder> appRoutes = {
   '/': (context) => const LoadingScreen(),
   '/login': (context) => const LoginScreen(),
   '/date': (context) => const DateScreen(),
-  //'/cities': (context) => const CitiesScreen(),
   '/sign_up': (context) => const SignUpScreen(),
   '/search': (context) => const SearchScreen(),
   '/friends': (context) => const FriendsScreen(),
