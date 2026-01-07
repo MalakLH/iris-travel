@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/destination.dart';
 import '../services/destination_service.dart'; 
 import '../models/destination.dart';           
 import '../models/activity.dart';
@@ -18,7 +17,7 @@ class MainHomeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. FIGMA HERO SECTION (Image + Integrated Search)
+            // 1. HERO SECTION
             _buildHeroHeader(),
 
             const SizedBox(height: 16),
@@ -31,44 +30,44 @@ class MainHomeScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
             
-            // 3. RECENTLY VIEWED
+            // 3. RECENTLY VIEWED (Navigates to /rome)
             _buildSectionTitle('Recently viewed'),
             const SizedBox(height: 12),
             _buildDestinationList([
               _buildLargeDestinationCard(
+                context, 
                 'assets/images/rome.jpg', 
                 'Rome', 
                 'Italy', 
+                '/rome', 
               ),
             ]),
 
             const SizedBox(height: 24),
             
-            // 4. BASED ON SEARCH IN ROME (Dynamic)
+            // 4. DYNAMIC ACTIVITY SECTIONS
             _buildSectionTitle('Based on your search in Rome'),
             const SizedBox(height: 12),
             _buildDynamicActivityRow(destinationService.getActivities()),
 
             const SizedBox(height: 24),
 
-            // 5. EXPLORE MORE IN ITALY
             _buildSectionTitle('Explore more in Italy'),
             const SizedBox(height: 12),
             _buildDynamicActivityRow(destinationService.getActivities()),
 
             const SizedBox(height: 24),
 
-            // 6. UNFORGETTABLE EXPERIENCES
             _buildSectionTitle('Unforgettable experiences around the world'),
             const SizedBox(height: 12),
             _buildDynamicActivityRow(destinationService.getActivities()),
 
             const SizedBox(height: 24),
             
-            // 7. MORE DESTINATIONS
+            // 5. MORE DESTINATIONS (Now also navigates to /rome)
             _buildSectionTitle('More destinations around the world'),
             const SizedBox(height: 12),
-            _buildDynamicDestinationRow(destinationService.getDestinations()),
+            _buildDynamicDestinationRow(context, destinationService.getDestinations()),
             
             const SizedBox(height: 40),
           ],
@@ -92,7 +91,6 @@ class MainHomeScreen extends StatelessWidget {
             ),
           ),
         ),
-        // Search Bar matching Figma
         Positioned(
           bottom: 40,
           left: 20,
@@ -159,23 +157,26 @@ class MainHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLargeDestinationCard(String img, String city, String country) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Image.network(
-            'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=400&q=80',
-            height: 160,
-            width: 180,
-            fit: BoxFit.cover,
+  Widget _buildLargeDestinationCard(BuildContext context, String img, String city, String country, String routeName) {
+    return GestureDetector(
+      onTap: () => Navigator.pushNamed(context, routeName),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Image.network(
+              'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=400&q=80',
+              height: 160,
+              width: 180,
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(city, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-        Text(country, style: const TextStyle(color: Colors.grey, fontSize: 13)),
-      ],
+          const SizedBox(height: 8),
+          Text(city, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(country, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+        ],
+      ),
     );
   }
 
@@ -200,7 +201,8 @@ class MainHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDynamicDestinationRow(Future<List<Destination>> future) {
+  // UPDATED: Added context and GestureDetector to navigate to /rome
+  Widget _buildDynamicDestinationRow(BuildContext context, Future<List<Destination>> future) {
     return FutureBuilder<List<Destination>>(
       future: future,
       builder: (context, snapshot) {
@@ -214,17 +216,20 @@ class MainHomeScreen extends StatelessWidget {
             separatorBuilder: (_, __) => const SizedBox(width: 16),
             itemBuilder: (context, index) {
               final dest = snapshot.data![index];
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.network(dest.imageUrl, height: 140, width: 160, fit: BoxFit.cover),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(dest.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text(dest.country, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                ],
+              return GestureDetector(
+                onTap: () => Navigator.pushNamed(context, '/rome'), // Navigate to Rome page
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.network(dest.imageUrl, height: 140, width: 160, fit: BoxFit.cover),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(dest.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(dest.country, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                  ],
+                ),
               );
             },
           ),
@@ -279,8 +284,6 @@ class MainHomeScreen extends StatelessWidget {
     );
   }
 }
-
-// --- CUSTOM ACTIVITY CARD WIDGET ---
 
 class _FigmaActivityCard extends StatelessWidget {
   final Activity activity;
