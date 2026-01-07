@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-// Import direct pour être sûr que la navigation fonctionne
 import 'cities_screen.dart';
 
 class DateScreen extends StatefulWidget {
@@ -29,7 +28,7 @@ class _DateScreenState extends State<DateScreen> {
     'Dec',
   ];
 
-  DateTime focusedDay = DateTime(2025, 8, 1);
+  DateTime focusedDay = DateTime(2026, 7, 1);
   DateTime? selectedStartDay;
   DateTime? selectedEndDay;
   DateTime? hoveredDay;
@@ -55,34 +54,75 @@ class _DateScreenState extends State<DateScreen> {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                // --- BOUTON SKIP (REDIRIGE VERS HOME) ---
                 Align(
                   alignment: Alignment.topRight,
                   child: TextButton(
-                    onPressed: () {
-                      Navigator.pushReplacementNamed(context, '/home');
-                    },
+                    onPressed: () =>
+                        Navigator.pushReplacementNamed(context, '/home'),
                     child: const Text(
                       "Skip",
                       style: TextStyle(
-                        color: Colors.blueAccent,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                      ),
+                          color: Colors.blueAccent,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16),
                     ),
                   ),
                 ),
-
                 Image.asset('assets/images/logo.png', height: 80),
                 const SizedBox(height: 20),
                 _buildTitle(),
                 const SizedBox(height: 32),
                 _buildCalendarCard(),
                 const SizedBox(height: 32),
-                _buildContinueButton(),
+                _buildContinueButton(), // La méthode corrigée est ici
                 const SizedBox(height: 32),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // --- MÉTHODE CORRIGÉE ---
+  Widget _buildContinueButton() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: SizedBox(
+        width: double.infinity,
+        height: 56,
+        child: OutlinedButton(
+          onPressed: () {
+            // On vérifie que les DEUX dates sont sélectionnées
+            if (selectedStartDay != null && selectedEndDay != null) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CitiesScreen(
+                    startDate: selectedStartDay!,
+                    endDate: selectedEndDay!,
+                  ),
+                ),
+              );
+            } else {
+              // Message d'erreur si une date manque
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Please select a start AND an end date"),
+                  backgroundColor: Colors.redAccent,
+                ),
+              );
+            }
+          },
+          style: OutlinedButton.styleFrom(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+            side: const BorderSide(color: Colors.black, width: 1.4),
+          ),
+          child: const Text(
+            'Continue',
+            style: TextStyle(
+                fontSize: 16, fontWeight: FontWeight.w700, color: Colors.black),
           ),
         ),
       ),
@@ -132,37 +172,6 @@ class _DateScreenState extends State<DateScreen> {
       ),
     );
   }
-
-  Widget _buildContinueButton() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: OutlinedButton(
-          onPressed: () {
-            // NAVIGATION DIRECTE VERS CITIES POUR EVITER LES ERREURS
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const CitiesScreen()),
-            );
-          },
-          style: OutlinedButton.styleFrom(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-            side: const BorderSide(color: Colors.black, width: 1.4),
-          ),
-          child: const Text(
-            'Continue',
-            style: TextStyle(
-                fontSize: 16, fontWeight: FontWeight.w700, color: Colors.black),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // --- LOGIQUE DU CALENDRIER (Gardée intacte) ---
 
   Widget _buildCalendarHeader() {
     return Row(

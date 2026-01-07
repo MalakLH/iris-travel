@@ -6,6 +6,9 @@ class CityDetailScreen extends StatelessWidget {
 
   const CityDetailScreen({super.key, required this.cityData});
 
+  // On définit la couleur bordeaux pour rester cohérent avec le reste de l'app
+  static const Color burgundyColor = Color.fromARGB(255, 124, 3, 3);
+
   @override
   Widget build(BuildContext context) {
     // Récupération sécurisée des activités
@@ -25,8 +28,43 @@ class CityDetailScreen extends StatelessWidget {
             ...activitiesMap.entries.map((entry) {
               return _buildHorizontalSection(entry.key, entry.value as List);
             }).toList(),
-            const SizedBox(height: 30),
+            const SizedBox(
+                height:
+                    100), // Espace supplémentaire pour ne pas cacher le contenu par le bouton
           ],
+        ),
+      ),
+      // --- AJOUT DU BOUTON EN BAS ---
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, -5),
+            ),
+          ],
+        ),
+        child: ElevatedButton(
+          onPressed: () {
+            // Navigation vers l'écran My Trips
+            Navigator.pushNamed(context, '/trips');
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: burgundyColor,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(double.infinity, 50), // Bouton large
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            elevation: 2,
+          ),
+          child: const Text(
+            "Continue to My Trips",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
         ),
       ),
     );

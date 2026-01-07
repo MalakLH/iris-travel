@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
 
 class MyTripsScreen extends StatefulWidget {
   const MyTripsScreen({super.key});
@@ -13,58 +14,59 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   static const Color burgundyColor = Color.fromARGB(255, 124, 3, 3);
   int _selectedTab = 0; // 0 = Upcoming, 1 = Completed
 
+  // FONCTION POUR LIRE LES DATES (SUPPORT TIMESTAMP ET STRING)
+  DateTime? _parseFirebaseDate(dynamic dateField) {
+    if (dateField == null) return null;
+    if (dateField is Timestamp) return dateField.toDate();
+    if (dateField is String) {
+      try {
+        return DateFormat('dd MMM yyyy').parse(dateField);
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final DateTime now = DateTime.now();
 
     return Scaffold(
+      // CORRECTION : On assigne ici la fonction à la propriété du Scaffold
+      bottomNavigationBar: _buildBottomNav(context),
       body: Container(
         height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color.fromRGBO(233, 240, 248, 1.0),
-              Color.fromRGBO(249, 252, 255, 1.0),
-              Color.fromRGBO(233, 240, 248, 1.0),
-            ],
+            colors: [Color(0xFFE9F0F8), Color(0xFFF9FCFF), Color(0xFFE9F0F8)],
           ),
         ),
         child: SafeArea(
           child: Column(
             children: [
-              // --- EN-TÊTE ---
               const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
+                padding: EdgeInsets.symmetric(vertical: 20.0),
                 child: Center(
-                  child: Text(
-                    "My Trips",
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color.fromARGB(221, 20, 51, 110),
-                    ),
-                  ),
+                  child: Text("My Trips",
+                      style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF14336E))),
                 ),
               ),
 
-              // --- ONGLETS UPCOMING / COMPLETED ---
+              // ONGLES (Upcoming / Completed)
               Container(
                 margin:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(25),
-                  boxShadow: [
-                    BoxShadow(
-                      color: burgundyColor.withAlpha(38),
-                      blurRadius: 5,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(25)),
                 child: Row(
                   children: [
                     _buildTabButton("Upcoming", 0),
@@ -73,9 +75,6 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 ),
               ),
 
-              const SizedBox(height: 10),
-
-              // --- LISTE DES VOYAGES (FIRESTORE) ---
               Expanded(
                 child: StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance
@@ -93,25 +92,36 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       return const Center(child: Text("No trips found."));
                     }
 
-                    final String statusToFilter =
-                        _selectedTab == 0 ? 'upcoming' : 'completed';
-                    final docs = snapshot.data!.docs.where((doc) {
+                    // FILTRAGE LOGIQUE POUR LES ONGLETS
+                    final filteredDocs = snapshot.data!.docs.where((doc) {
                       final data = doc.data() as Map<String, dynamic>;
-                      return data['status'] == statusToFilter;
+                      DateTime? endDate = _parseFirebaseDate(data['endDate']);
+
+                      if (endDate == null) return _selectedTab == 0;
+
+                      if (_selectedTab == 0) {
+                        return endDate.isAfter(now) ||
+                            (endDate.day == now.day &&
+                                endDate.month == now.month &&
+                                endDate.year == now.year);
+                      } else {
+                        return endDate.isBefore(now);
+                      }
                     }).toList();
 
-                    if (docs.isEmpty) {
-                      return Center(child: Text("No $statusToFilter trips."));
+                    if (filteredDocs.isEmpty) {
+                      return const Center(
+                          child: Text("No trips in this category."));
                     }
 
                     return ListView.builder(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 20, vertical: 10),
-                      itemCount: docs.length,
+                      itemCount: filteredDocs.length,
                       itemBuilder: (context, index) {
-                        final tripData =
-                            docs[index].data() as Map<String, dynamic>;
-                        return _buildDetailedTripCard(tripData);
+                        final data =
+                            filteredDocs[index].data() as Map<String, dynamic>;
+                        return _buildTripCard(data);
                       },
                     );
                   },
@@ -121,50 +131,30 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavBar(context),
     );
   }
 
-  // --- WIDGETS D'AIDE (HELPERS) ---
+  Widget _buildTripCard(Map<String, dynamic> trip) {
+    String name = trip['cityName'] ?? trip['city'] ?? 'Unknown City';
+    String imageUrl = trip['cityImage'] ??
+        trip['image'] ??
+        'https://via.placeholder.com/400x150';
 
-  Widget _buildTabButton(String title, int index) {
-    bool isSelected = _selectedTab == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedTab = index),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? burgundyColor : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Center(
-            child: Text(
-              title,
-              style: TextStyle(
-                color: isSelected ? Colors.white : Colors.grey,
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+    String startStr = trip['startDate'] is Timestamp
+        ? DateFormat('dd MMM yyyy').format(trip['startDate'].toDate())
+        : (trip['startDate']?.toString() ?? '--');
 
-  Widget _buildDetailedTripCard(Map<String, dynamic> trip) {
+    String endStr = trip['endDate'] is Timestamp
+        ? DateFormat('dd MMM yyyy').format(trip['endDate'].toDate())
+        : (trip['endDate']?.toString() ?? '--');
+
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(20),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10)
         ],
       ),
       child: Column(
@@ -175,114 +165,122 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(20)),
               image: DecorationImage(
-                image: NetworkImage(
-                    trip['image'] ?? 'https://via.placeholder.com/400x150'),
-                fit: BoxFit.cover,
-              ),
+                  image: NetworkImage(imageUrl), fit: BoxFit.cover),
             ),
-            child: Stack(
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(20)),
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [Colors.black.withAlpha(179), Colors.transparent],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: 15,
-                  left: 15,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        trip['city'] ?? 'Unknown City',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold),
-                      ),
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on,
-                              color: Colors.white70, size: 14),
-                          const SizedBox(width: 4),
-                          Text(trip['country'] ?? '',
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 14)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(20)),
+                gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.black.withOpacity(0.7),
+                      Colors.transparent
+                    ]),
+              ),
+              padding: const EdgeInsets.all(15),
+              alignment: Alignment.bottomLeft,
+              child: Text(name,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold)),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildDetailItem(
-                    Icons.calendar_today, "Start", trip['startDate'] ?? '--'),
-                _buildDetailItem(Icons.event, "End", trip['endDate'] ?? '--'),
-                _buildDetailItem(
-                    Icons.timer_outlined, "Days", trip['duration'] ?? '--'),
-                _buildDetailItem(Icons.group_outlined, "People",
-                    trip['travelers']?.toString() ?? '1'),
+                _buildInfoColumn("Start", startStr),
+                _buildInfoColumn("End", endStr),
+                _buildInfoColumn(
+                    "Travelers", trip['travelers']?.toString() ?? '1'),
               ],
             ),
-          ),
+          )
         ],
       ),
     );
   }
 
-  Widget _buildDetailItem(IconData icon, String label, String value) {
+  Widget _buildInfoColumn(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(icon, size: 14, color: Colors.grey),
-            const SizedBox(width: 4),
-            Text(label,
-                style: const TextStyle(fontSize: 10, color: Colors.grey)),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(value,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87)),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
       ],
     );
   }
 
-  Widget _buildBottomNavBar(BuildContext context) {
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      currentIndex: 2,
-      selectedItemColor: const Color.fromARGB(255, 43, 141, 187),
-      unselectedItemColor: Colors.grey,
-      onTap: (index) {
-        final routes = ['/home', '/search', '/trips', '/friends', '/account'];
-        Navigator.pushNamed(context, routes[index]);
-      },
-      items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
-        BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-        BottomNavigationBarItem(icon: Icon(Icons.shopping_bag), label: 'Trips'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.people_outline), label: 'Friends'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline), label: 'Account'),
-      ],
+  Widget _buildTabButton(String title, int index) {
+    bool isSelected = _selectedTab == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _selectedTab = index),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+              color: isSelected ? burgundyColor : Colors.transparent,
+              borderRadius: BorderRadius.circular(20)),
+          child: Center(
+              child: Text(title,
+                  style: TextStyle(
+                      color: isSelected ? Colors.white : Colors.grey,
+                      fontWeight: FontWeight.bold))),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomNav(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black12, blurRadius: 10, offset: Offset(0, -2)),
+        ],
+      ),
+      child: BottomNavigationBar(
+        backgroundColor: Colors.white,
+        type: BottomNavigationBarType.fixed,
+        currentIndex: 2, // Index 2 = Trips (le sac)
+        selectedItemColor: Colors.blueAccent,
+        unselectedItemColor: Colors.grey,
+        elevation: 0,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              Navigator.pushReplacementNamed(context, '/home');
+              break;
+            case 1:
+              Navigator.pushReplacementNamed(context, '/search');
+              break;
+            case 2:
+              /* Déjà ici */ break;
+            case 3:
+              Navigator.pushReplacementNamed(context, '/friends');
+              break;
+            case 4:
+              Navigator.pushReplacementNamed(context, '/account');
+              break;
+          }
+        },
+        items: const [
+          BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.people_outline), label: 'Friends'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline), label: 'Account'),
+        ],
+      ),
     );
   }
 }
