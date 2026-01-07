@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart'; // <-- AJOUTÉ
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -26,7 +27,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _signUp() async {
-    // 1. Basic validation: Check if name is entered
+    // 1. Validation de base
     if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter your full name')),
@@ -39,17 +40,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
 
     try {
-      // 2. Create the user in Firebase Auth
+      // 2. Création de l'utilisateur dans Firebase Auth
       UserCredential userCredential =
           await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
 
-      // 3. Save the display name to the Firebase user profile
-      await userCredential.user?.updateDisplayName(_nameController.text.trim());
+      final User? user = userCredential.user;
 
-      // 4. On success, navigate to cities
+      if (user != null) {
+        // 3. Mise à jour du profil Auth (DisplayName)
+        await user.updateDisplayName(_nameController.text.trim());
+
+        // 4. CRÉATION DU DOCUMENT DANS FIRESTORE <-- NOUVEAU
+        // On utilise l'UID de l'utilisateur comme ID du document
+        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+          'uid': user.uid,
+          'displayName': _nameController.text.trim(),
+          'email': _emailController.text.trim(),
+          'photoUrl':
+              'https://ui-avatars.com/api/?name=${_nameController.text.trim()}&background=random',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }
+
+      // 5. Navigation vers l'écran suivant
       if (mounted) {
         Navigator.pushReplacementNamed(context, '/cities');
       }
@@ -62,7 +78,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       } else if (e.code == 'invalid-email') {
         message = 'The email address is not valid.';
       } else {
-        message = 'An error occurred. Please try again.';
+        message = e.message ?? 'An error occurred. Please try again.';
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -72,7 +88,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('An unexpected error occurred.')),
+          const SnackBar(
+              content: Text('An error occurred saving your profile.')),
         );
       }
     } finally {
@@ -84,6 +101,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
   }
 
+  // --- LE RESTE DE TON CODE (Build, UI, etc.) RESTE IDENTIQUE ---
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -115,7 +133,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 textColor: Colors.black,
                 borderColor: Colors.black,
                 onPressed: _isLoading ? null : () => _signUp(),
-                // Custom loading indicator inside the button
                 child: _isLoading
                     ? const SizedBox(
                         height: 20,
@@ -175,10 +192,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset(
-          'assets/images/logo.png',
-          height: 80.0,
-        ),
+        // Utilisation d'un placeholder si l'image n'est pas encore là
+        const Icon(Icons.travel_explore, size: 80, color: _lightBlue),
         const SizedBox(height: 8.0),
       ],
     );

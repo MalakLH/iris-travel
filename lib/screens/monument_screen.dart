@@ -46,9 +46,9 @@ class _MonumentScreenState extends State<MonumentScreen> {
                   const SizedBox(height: 8),
                   _buildRatingRow(act),
                   const SizedBox(height: 12),
-                  
+
                   // 3. DYNAMIC SERVICE TAGS
-                  _buildServiceTags(act.tags), 
+                  _buildServiceTags(act.tags),
 
                   const SizedBox(height: 24),
 
@@ -66,7 +66,8 @@ class _MonumentScreenState extends State<MonumentScreen> {
                   if (act.whatsIncluded.isNotEmpty) ...[
                     _buildSectionTitle("What's included"),
                     const SizedBox(height: 16),
-                    ...act.whatsIncluded.map((item) => _buildListItem(item, Icons.check, Colors.blue)),
+                    ...act.whatsIncluded.map((item) =>
+                        _buildListItem(item, Icons.check, Colors.blue)),
                     const SizedBox(height: 32),
                   ],
 
@@ -74,7 +75,9 @@ class _MonumentScreenState extends State<MonumentScreen> {
                   if (act.highlights.isNotEmpty) ...[
                     _buildSectionTitle('Highlights'),
                     const SizedBox(height: 16),
-                    ...act.highlights.map((item) => _buildListItem(item, Icons.brightness_1, Colors.blue, iconSize: 6)),
+                    ...act.highlights.map((item) => _buildListItem(
+                        item, Icons.brightness_1, Colors.blue,
+                        iconSize: 6)),
                     const SizedBox(height: 32),
                   ],
 
@@ -83,7 +86,10 @@ class _MonumentScreenState extends State<MonumentScreen> {
                   const SizedBox(height: 12),
                   Text(
                     act.description,
-                    style: TextStyle(fontSize: 15, height: 1.5, color: figmaNavy.withOpacity(0.8)),
+                    style: TextStyle(
+                        fontSize: 15,
+                        height: 1.5,
+                        color: figmaNavy.withOpacity(0.8)),
                   ),
 
                   const SizedBox(height: 32),
@@ -117,7 +123,8 @@ class _MonumentScreenState extends State<MonumentScreen> {
         background: Image.network(
           act.imagePath,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey),
+          errorBuilder: (context, error, stackTrace) =>
+              Container(color: Colors.grey),
         ),
       ),
     );
@@ -126,11 +133,13 @@ class _MonumentScreenState extends State<MonumentScreen> {
   Widget _buildRatingRow(Activity act) {
     return Row(
       children: [
-        ...List.generate(4, (_) => const Icon(Icons.star, color: figmaBurgundy, size: 18)),
+        ...List.generate(
+            4, (_) => const Icon(Icons.star, color: figmaBurgundy, size: 18)),
         const SizedBox(width: 8),
         Text(
           "${act.rating}",
-          style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.black87),
+          style: const TextStyle(
+              fontWeight: FontWeight.w500, color: Colors.black87),
         ),
       ],
     );
@@ -142,32 +151,34 @@ class _MonumentScreenState extends State<MonumentScreen> {
     return Wrap(
       spacing: 16,
       runSpacing: 8,
-      children: tags.map((tag) => Text(
-        tag, 
-        style: const TextStyle(color: Colors.grey, fontSize: 13),
-      )).toList(),
+      children: tags
+          .map((tag) => Text(
+                tag,
+                style: const TextStyle(color: Colors.grey, fontSize: 13),
+              ))
+          .toList(),
     );
   }
 
   Widget _buildQuickInfoChips(Activity act) {
-  return SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        // 1. Duration (Already dynamic in your snippet)
-        _infoChip(Icons.access_time, act.duration),
-        const SizedBox(width: 12),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          // 1. Duration (Already dynamic in your snippet)
+          _infoChip(Icons.access_time, act.duration),
+          const SizedBox(width: 12),
 
-        // 2. Location (Now dynamic)
-        _infoChip(Icons.location_on_outlined, act.location), 
-        const SizedBox(width: 12),
+          // 2. Location (Now dynamic)
+          _infoChip(Icons.location_on_outlined, act.location),
+          const SizedBox(width: 12),
 
-        // 3. Capacity (Now dynamic)
-        _infoChip(Icons.people_outline, "Max ${act.maxParticipants}"), 
-      ],
-    ),
-  );
-}
+          // 3. Capacity (Now dynamic)
+          _infoChip(Icons.people_outline, "Max ${act.maxParticipants}"),
+        ],
+      ),
+    );
+  }
 
   Widget _infoChip(IconData icon, String text) {
     return Container(
@@ -180,7 +191,9 @@ class _MonumentScreenState extends State<MonumentScreen> {
         children: [
           Icon(icon, size: 18, color: Colors.blueGrey),
           const SizedBox(width: 8),
-          Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(text,
+              style:
+                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -192,8 +205,11 @@ class _MonumentScreenState extends State<MonumentScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(act.price, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-            const Text('per person', style: TextStyle(color: Colors.grey, fontSize: 12)),
+            Text(act.price,
+                style:
+                    const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            const Text('per person',
+                style: TextStyle(color: Colors.grey, fontSize: 12)),
           ],
         ),
         const Spacer(),
@@ -203,15 +219,18 @@ class _MonumentScreenState extends State<MonumentScreen> {
             backgroundColor: figmaButtonDark,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
-          child: const Text('Select Dates & Book', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text('Select Dates & Book',
+              style: TextStyle(fontWeight: FontWeight.bold)),
         ),
       ],
     );
   }
 
-  Widget _buildListItem(String text, IconData icon, Color color, {double iconSize = 18}) {
+  Widget _buildListItem(String text, IconData icon, Color color,
+      {double iconSize = 18}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -219,7 +238,9 @@ class _MonumentScreenState extends State<MonumentScreen> {
         children: [
           Icon(icon, color: color, size: iconSize),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 14, height: 1.4))),
+          Expanded(
+              child: Text(text,
+                  style: const TextStyle(fontSize: 14, height: 1.4))),
         ],
       ),
     );
@@ -228,7 +249,8 @@ class _MonumentScreenState extends State<MonumentScreen> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: figmaNavy),
+      style: const TextStyle(
+          fontSize: 20, fontWeight: FontWeight.bold, color: figmaNavy),
     );
   }
 
@@ -241,14 +263,26 @@ class _MonumentScreenState extends State<MonumentScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(review.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              Text(review.date, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+              Text(review.name,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(review.date,
+                  style: const TextStyle(color: Colors.grey, fontSize: 13)),
             ],
           ),
           const SizedBox(height: 4),
-          Row(children: List.generate(5, (i) => Icon(Icons.star, size: 14, color: i < review.rating ? figmaBurgundy : Colors.grey[300]))),
+          Row(
+              children: List.generate(
+                  5,
+                  (i) => Icon(Icons.star,
+                      size: 14,
+                      color: i < review.rating
+                          ? figmaBurgundy
+                          : Colors.grey[300]))),
           const SizedBox(height: 8),
-          Text(review.comment, style: TextStyle(color: Colors.black.withOpacity(0.7), height: 1.4)),
+          Text(review.comment,
+              style:
+                  TextStyle(color: Colors.black.withOpacity(0.7), height: 1.4)),
         ],
       ),
     );
@@ -275,11 +309,15 @@ class _MonumentScreenState extends State<MonumentScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-          BottomNavigationBarItem(icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
-          BottomNavigationBarItem(icon: Icon(Icons.people_outline), label: 'Friends'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Account'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.people_outline), label: 'Friends'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline), label: 'Account'),
         ],
       ),
     );

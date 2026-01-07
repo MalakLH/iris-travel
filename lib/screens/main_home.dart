@@ -1,32 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../widgets/destination.dart';
+import '../services/destination_service.dart';
+import '../models/destination.dart';
 import '../services/destination_service.dart'; 
 import '../models/destination.dart';           
 import '../models/activity.dart';
 
-class MainHomeScreen extends StatelessWidget {
+class MainHomeScreen extends StatefulWidget {
   const MainHomeScreen({super.key});
 
   @override
+  State<MainHomeScreen> createState() => _MainHomeScreenState();
+}
+
+class _MainHomeScreenState extends State<MainHomeScreen> {
+  int _currentIndex = 0;
+  final DestinationService destinationService = DestinationService();
+
+  @override
   Widget build(BuildContext context) {
-    final DestinationService destinationService = DestinationService();
+    final User? user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FBFF),
-      bottomNavigationBar: _buildBottomNav(context),
+      bottomNavigationBar: _buildBottomNav(),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. HERO SECTION
+            // 1. HERO SECTION (Image + Search)
             _buildHeroHeader(),
 
             const SizedBox(height: 16),
-            
+
             // 2. LOCATION PROMPT
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _buildLocationPrompt(),
-            ),
+            _buildLocationPrompt(),
 
             const SizedBox(height: 24),
             
@@ -52,23 +62,11 @@ class MainHomeScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
+            // 5. EXPLORE MORE
             _buildSectionTitle('Explore more in Italy'),
             const SizedBox(height: 12),
             _buildDynamicActivityRow(destinationService.getActivities()),
 
-            const SizedBox(height: 24),
-
-            _buildSectionTitle('Unforgettable experiences around the world'),
-            const SizedBox(height: 12),
-            _buildDynamicActivityRow(destinationService.getActivities()),
-
-            const SizedBox(height: 24),
-            
-            // 5. MORE DESTINATIONS (Now also navigates to /rome)
-            _buildSectionTitle('More destinations around the world'),
-            const SizedBox(height: 12),
-            _buildDynamicDestinationRow(context, destinationService.getDestinations()),
-            
             const SizedBox(height: 40),
           ],
         ),
@@ -76,8 +74,45 @@ class MainHomeScreen extends StatelessWidget {
     );
   }
 
-  // --- UI COMPONENTS ---
+  // --- LOGIQUE FIRESTORE ---
+  Widget _buildRecentTripsSection(String uid) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('trips')
+          .where('collaborators', arrayContains: uid)
+          .orderBy('startDate', descending: true)
+          .limit(5)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return Text("Error: Check Firestore Index");
+        if (snapshot.connectionState == ConnectionState.waiting)
+          return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty)
+          return const Text("No recent trips.");
 
+        return SizedBox(
+          height: 220,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            scrollDirection: Axis.horizontal,
+            itemCount: snapshot.data!.docs.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 16),
+            itemBuilder: (context, index) {
+              var data =
+                  snapshot.data!.docs[index].data() as Map<String, dynamic>;
+              return DestinationCard(
+                imageUrl: data['cityImage'] ?? 'https://picsum.photos/200',
+                city: data['cityName'] ?? 'Unknown',
+                country: data['country'] ?? 'Trip',
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  // --- UI COMPONENTS ---
   Widget _buildHeroHeader() {
     return Stack(
       children: [
@@ -86,7 +121,8 @@ class MainHomeScreen extends StatelessWidget {
           width: double.infinity,
           decoration: const BoxDecoration(
             image: DecorationImage(
-              image: NetworkImage('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80'),
+              image: NetworkImage(
+                  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80'),
               fit: BoxFit.cover,
             ),
           ),
@@ -100,13 +136,11 @@ class MainHomeScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.95),
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: Colors.black12),
             ),
             child: const TextField(
               decoration: InputDecoration(
-                hintText: 'Places to go, things to do, hotels...',
-                hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                prefixIcon: Icon(Icons.search, color: Colors.black54),
+                hintText: 'Places to go, things to do...',
+                prefixIcon: Icon(Icons.search),
                 border: InputBorder.none,
               ),
             ),
@@ -117,84 +151,46 @@ class MainHomeScreen extends StatelessWidget {
   }
 
   Widget _buildLocationPrompt() {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
-          ),
-          child: const Icon(Icons.location_on_outlined, color: Colors.black87, size: 24),
-        ),
-        const SizedBox(width: 12),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Epic Experiences nearby', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              Text('Allow location access', style: TextStyle(fontSize: 12, color: Colors.grey)),
-            ],
-          ),
-        ),
-        const Icon(Icons.arrow_forward, color: Colors.black54),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        children: [
+          const Icon(Icons.location_on_outlined, color: Colors.blue),
+          const SizedBox(width: 12),
+          const Expanded(
+              child: Text('Epic Experiences nearby',
+                  style: TextStyle(fontWeight: FontWeight.bold))),
+          const Icon(Icons.arrow_forward, size: 16),
+        ],
+      ),
     );
   }
 
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: Color(0xFF1A2E46),
-        ),
-      ),
+      child: Text(title,
+          style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1A2E46))),
     );
   }
-
-  Widget _buildLargeDestinationCard(BuildContext context, String img, String city, String country, String routeName) {
-    return GestureDetector(
-      onTap: () => Navigator.pushNamed(context, routeName),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Image.network(
-              'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=400&q=80',
-              height: 160,
-              width: 180,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(city, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          Text(country, style: const TextStyle(color: Colors.grey, fontSize: 13)),
-        ],
-      ),
-    );
-  }
-
-  // --- DYNAMIC DATA BUILDERS ---
 
   Widget _buildDynamicActivityRow(Future<List<Activity>> future) {
     return FutureBuilder<List<Activity>>(
       future: future,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const SizedBox(height: 100, child: Center(child: CircularProgressIndicator()));
+        if (!snapshot.hasData) return const CircularProgressIndicator();
         return SizedBox(
-          height: 300,
+          height: 280,
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             scrollDirection: Axis.horizontal,
             itemCount: snapshot.data!.length,
             separatorBuilder: (_, __) => const SizedBox(width: 16),
-            itemBuilder: (context, index) => _FigmaActivityCard(activity: snapshot.data![index]),
+            itemBuilder: (context, index) =>
+                _FigmaActivityCard(activity: snapshot.data![index]),
           ),
         );
       },
@@ -235,52 +231,15 @@ class MainHomeScreen extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildDestinationList(List<Widget> items) {
-    return SizedBox(
-      height: 220,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        children: items,
-      ),
-    );
-  }
-
-  Widget _buildBottomNav(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color.fromRGBO(233, 240, 248, 1.0),
-            Color.fromRGBO(249, 252, 255, 1.0),
-            Color.fromRGBO(233, 240, 248, 1.0),
-          ],
-        ),
-      ),
-      child: BottomNavigationBar(
-        currentIndex: 0,
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: Colors.blue[700],
-        unselectedItemColor: Colors.blueGrey[300],
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        onTap: (index) {
-          final routes = ['/home', '/search', '/trips', '/friends', '/account'];
-          Navigator.pushNamed(context, routes[index]);
-        },
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-          BottomNavigationBarItem(icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
-          BottomNavigationBarItem(icon: Icon(Icons.people_outline), label: 'Friends'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Account'),
-        ],
-      ),
+      type: BottomNavigationBarType.fixed,
+      selectedItemColor: Colors.blue[700],
+      items: const [
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+        BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+        BottomNavigationBarItem(icon: Icon(Icons.shopping_bag), label: 'Trips'),
+        BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Friends'),
+        BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Account'),
+      ],
     );
   }
 }
@@ -291,67 +250,38 @@ class _FigmaActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.pushNamed(context, '/monument', arguments: activity),
-      child: Container(
-        width: 220,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.black.withOpacity(0.08)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
+    return Container(
+      width: 200,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            child: Image.network(activity.imagePath,
+                height: 120, width: double.infinity, fit: BoxFit.cover),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                  child: Image.network(activity.imagePath, height: 130, width: double.infinity, fit: BoxFit.cover),
-                ),
-                Positioned(
-                  top: 10,
-                  right: 10,
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.favorite_border, size: 18, color: Colors.black87),
-                  ),
-                ),
+                Text(activity.title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    maxLines: 1),
+                Text(activity.price,
+                    style: const TextStyle(
+                        color: Colors.blue, fontWeight: FontWeight.bold)),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(activity.category, style: const TextStyle(color: Colors.blue, fontSize: 11, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(activity.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                  const SizedBox(height: 4),
-                  Text(activity.duration, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      ...List.generate(4, (_) => const Icon(Icons.star, color: Color(0xFF8B0021), size: 16)),
-                      const SizedBox(width: 4),
-                      Text(activity.rating.toString(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(text: activity.price, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14)),
-                        const TextSpan(text: ' per person', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
