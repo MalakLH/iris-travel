@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../widgets/destination.dart';
 import '../services/destination_service.dart';
 import '../models/destination.dart';
+import '../services/destination_service.dart'; 
+import '../models/destination.dart';           
 import '../models/activity.dart';
 
 class MainHomeScreen extends StatefulWidget {
@@ -37,20 +39,23 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
             _buildLocationPrompt(),
 
             const SizedBox(height: 24),
-
-            // 3. RECENTLY VIEWED (Dynamique depuis Firestore)
+            
+            // 3. RECENTLY VIEWED (Navigates to /rome)
             _buildSectionTitle('Recently viewed'),
             const SizedBox(height: 12),
-            user == null
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: Text("Please log in to see recent trips"),
-                  )
-                : _buildRecentTripsSection(user.uid),
+            _buildDestinationList([
+              _buildLargeDestinationCard(
+                context, 
+                'assets/images/rome.jpg', 
+                'Rome', 
+                'Italy', 
+                '/rome', 
+              ),
+            ]),
 
             const SizedBox(height: 24),
-
-            // 4. BASED ON SEARCH (Dynamique depuis Service)
+            
+            // 4. DYNAMIC ACTIVITY SECTIONS
             _buildSectionTitle('Based on your search in Rome'),
             const SizedBox(height: 12),
             _buildDynamicActivityRow(destinationService.getActivities()),
@@ -192,13 +197,39 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
     );
   }
 
-  Widget _buildBottomNav() {
-    return BottomNavigationBar(
-      currentIndex: _currentIndex,
-      onTap: (index) {
-        setState(() => _currentIndex = index);
-        final routes = ['/home', '/search', '/trips', '/friends', '/account'];
-        if (index != 0) Navigator.pushNamed(context, routes[index]);
+  // UPDATED: Added context and GestureDetector to navigate to /rome
+  Widget _buildDynamicDestinationRow(BuildContext context, Future<List<Destination>> future) {
+    return FutureBuilder<List<Destination>>(
+      future: future,
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox(height: 100, child: Center(child: CircularProgressIndicator()));
+        return SizedBox(
+          height: 220,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            scrollDirection: Axis.horizontal,
+            itemCount: snapshot.data!.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            itemBuilder: (context, index) {
+              final dest = snapshot.data![index];
+              return GestureDetector(
+                onTap: () => Navigator.pushNamed(context, '/rome'), // Navigate to Rome page
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.network(dest.imageUrl, height: 140, width: 160, fit: BoxFit.cover),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(dest.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(dest.country, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
       },
       type: BottomNavigationBarType.fixed,
       selectedItemColor: Colors.blue[700],

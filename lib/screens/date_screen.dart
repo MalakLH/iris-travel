@@ -3,11 +3,9 @@ import 'cities_screen.dart';
 
 class DateScreen extends StatefulWidget {
   const DateScreen({super.key});
-
   @override
   State<DateScreen> createState() => _DateScreenState();
 }
-
 class _DateScreenState extends State<DateScreen> {
   static const Color _cardColor = Color(0xFFEAF2F8);
   static const Color _rangeColor = Color(0xFFB0C8E0);
@@ -172,7 +170,6 @@ class _DateScreenState extends State<DateScreen> {
       ),
     );
   }
-
   Widget _buildCalendarHeader() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -214,7 +211,6 @@ class _DateScreenState extends State<DateScreen> {
       ],
     );
   }
-
   Widget _buildWeekdaysRow() {
     const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     return Row(
@@ -231,7 +227,6 @@ class _DateScreenState extends State<DateScreen> {
           .toList(),
     );
   }
-
   Widget _buildDateGrid() {
     final days = _generateVisibleDays(focusedDay);
     return GridView.builder(
@@ -278,7 +273,6 @@ class _DateScreenState extends State<DateScreen> {
       ),
     );
   }
-
   Widget _buildFooter() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,

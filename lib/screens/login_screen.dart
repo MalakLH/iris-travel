@@ -1,21 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
-
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
-
 class _LoginScreenState extends State<LoginScreen> {
   final Color darkBlue = const Color(0xFF1A2B48);
   final Color lightBlueLink = const Color(0xFF6BA2D4);
-
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
-
   @override
   void dispose() {
     _emailController.dispose();
@@ -103,14 +98,13 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } finally {
-      if (mounted) {
+       if (mounted) {
         setState(() {
           _isLoading = false;
         });
       }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -228,4 +222,3 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       );
-}

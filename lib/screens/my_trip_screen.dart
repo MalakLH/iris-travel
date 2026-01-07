@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 
 class MyTripsScreen extends StatefulWidget {
   const MyTripsScreen({super.key});
-
   @override
   State<MyTripsScreen> createState() => _MyTripsScreenState();
 }
@@ -27,13 +26,11 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     }
     return null;
   }
-
-  @override
+    @override
   Widget build(BuildContext context) {
     final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
     final DateTime now = DateTime.now();
-
-    return Scaffold(
+        return Scaffold(
       // On utilise pushNamed au lieu de pushReplacementNamed
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
@@ -55,8 +52,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFE9F0F8), Color(0xFFF9FCFF), Color(0xFFE9F0F8)],
-          ),
+            colors: [Color(0xFFE9F0F8), Color(0xFFF9FCFF), Color(0xFFE9F0F8)],),
         ),
         child: SafeArea(
           child: Column(
@@ -68,9 +64,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF14336E))),
-                ),
-              ),
+                          color: Color(0xFF14336E))),),),
 
               // Onglets
               Container(
@@ -80,15 +74,13 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(25)),
-                child: Row(
-                  children: [
+                    child: Row(
+                    children: [
                     _buildTabButton("Upcoming", 0),
                     _buildTabButton("Completed", 1),
                   ],
                 ),
               ),
-
-              // Liste des voyages
               Expanded(
                 child: StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance
