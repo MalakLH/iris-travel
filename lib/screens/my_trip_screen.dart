@@ -13,7 +13,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   static const Color burgundyColor = Color.fromARGB(255, 124, 3, 3);
   int _selectedTab = 0; // 0 = Upcoming, 1 = Completed
 
-  // Fonction pour parser les dates Firestore
+  // Function to parse Firestore dates
   DateTime? _parseFirebaseDate(dynamic dateField) {
     if (dateField == null) return null;
     if (dateField is Timestamp) return dateField.toDate();
@@ -26,15 +26,16 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     }
     return null;
   }
-    @override
+
+  @override
   Widget build(BuildContext context) {
     final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
     final DateTime now = DateTime.now();
-        return Scaffold(
-      // On utilise pushNamed au lieu de pushReplacementNamed
+
+    return Scaffold(
+      // Floating Action Button
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          // VERIFICATION CRITIQUE : Assure-toi qu'il n'y a PAS de 's' ici.
           Navigator.pushNamed(context, '/date');
         },
         backgroundColor: burgundyColor,
@@ -43,16 +44,21 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
 
+      // NEW FIXED FOOTER
       bottomNavigationBar: _buildBottomNav(context),
 
       body: Container(
-        // Correction de l'overflow : utilisation de BoxConstraints au lieu de double.infinity
         constraints: const BoxConstraints.expand(),
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFE9F0F8), Color(0xFFF9FCFF), Color(0xFFE9F0F8)],),
+            colors: [
+              Color(0xFFE9F0F8),
+              Color(0xFFF9FCFF),
+              Color(0xFFE9F0F8)
+            ],
+          ),
         ),
         child: SafeArea(
           child: Column(
@@ -64,23 +70,26 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF14336E))),),),
+                          color: Color(0xFF14336E))),
+                ),
+              ),
 
-              // Onglets
+              // Tabs
               Container(
-                margin:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(25)),
-                    child: Row(
-                    children: [
+                child: Row(
+                  children: [
                     _buildTabButton("Upcoming", 0),
                     _buildTabButton("Completed", 1),
                   ],
                 ),
               ),
+
+              // Trip List
               Expanded(
                 child: StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance
@@ -90,8 +99,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                          child:
-                              CircularProgressIndicator(color: burgundyColor));
+                          child: CircularProgressIndicator(color: burgundyColor));
                     }
 
                     if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
@@ -135,7 +143,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     );
   }
 
-  // --- WIDGETS DE SOUTIEN ---
+  // --- UI WIDGETS ---
 
   Widget _buildEmptyState() {
     return Center(
@@ -252,27 +260,40 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     );
   }
 
+  // UPDATED FOOTER
   Widget _buildBottomNav(BuildContext context) {
-    return BottomNavigationBar(
-      backgroundColor: Colors.white,
-      type: BottomNavigationBarType.fixed,
-      currentIndex: 2,
-      onTap: (index) {
-        if (index == 0) Navigator.pushReplacementNamed(context, '/home');
-        if (index == 1) Navigator.pushReplacementNamed(context, '/search');
-        if (index == 3) Navigator.pushReplacementNamed(context, '/friends');
-        if (index == 4) Navigator.pushReplacementNamed(context, '/account');
-      },
-      items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
-        BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.people_outline), label: 'Friends'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline), label: 'Account'),
-      ],
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.fromRGBO(233, 240, 248, 1.0),
+            Color.fromRGBO(249, 252, 255, 1.0),
+            Color.fromRGBO(233, 240, 248, 1.0),
+          ],
+        ),
+      ),
+      child: BottomNavigationBar(
+        currentIndex: 2, // Set to 2 because 'Trips' is the 3rd item
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.blue[700],
+        unselectedItemColor: Colors.blueGrey[300],
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        onTap: (index) {
+          final routes = ['/home', '/search', '/trips', '/friends', '/account'];
+          // Use pushReplacementNamed for main navigation to keep the stack clean
+          Navigator.pushReplacementNamed(context, routes[index]);
+        },
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+          BottomNavigationBarItem(icon: Icon(Icons.shopping_bag_outlined), label: 'Trips'),
+          BottomNavigationBarItem(icon: Icon(Icons.people_outline), label: 'Friends'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Account'),
+        ],
+      ),
     );
   }
 }
