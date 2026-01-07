@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../services/destination_service.dart'; 
 import '../models/destination.dart';           
 import '../models/activity.dart';
@@ -9,6 +11,8 @@ class MainHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DestinationService destinationService = DestinationService();
+    // Get current user UID for the Recent Trips section
+    final String uid = FirebaseAuth.instance.currentUser?.uid ?? '';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FBFF),
@@ -30,18 +34,10 @@ class MainHomeScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
             
-            // 3. RECENTLY VIEWED (Navigates to /rome)
+            // 3. RECENTLY VIEWED (Now Dynamic from Firestore)
             _buildSectionTitle('Recently viewed'),
             const SizedBox(height: 12),
-            _buildDestinationList([
-              _buildLargeDestinationCard(
-                context, 
-                'assets/images/rome.jpg', 
-                'Rome', 
-                'Italy', 
-                '/rome', 
-              ),
-            ]),
+            _buildRecentTripsSection(uid),
 
             const SizedBox(height: 24),
             
@@ -64,7 +60,7 @@ class MainHomeScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
             
-            // 5. MORE DESTINATIONS (Now also navigates to /rome)
+            // 5. MORE DESTINATIONS
             _buildSectionTitle('More destinations around the world'),
             const SizedBox(height: 12),
             _buildDynamicDestinationRow(context, destinationService.getDestinations()),
@@ -73,6 +69,61 @@ class MainHomeScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  // --- NEW: RECENT TRIPS FROM FIRESTORE ---
+
+  Widget _buildRecentTripsSection(String uid) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('trips')
+          .where('collaborators', arrayContains: uid)
+          .orderBy('startDate', descending: true)
+          .limit(5)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          debugPrint("Firestore Error: ${snapshot.error}");
+          return const _MessagePlaceholder(text: "Connection error or missing index");
+        }
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const _MessagePlaceholder(text: "No recent trips found.");
+        }
+
+        return SizedBox(
+          height: 220,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            scrollDirection: Axis.horizontal,
+            itemCount: snapshot.data!.docs.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            itemBuilder: (context, index) {
+              var data = snapshot.data!.docs[index].data() as Map<String, dynamic>;
+
+              final String cityName = data['cityName'] ?? data['city'] ?? 'New Destination';
+              final String countryName = data['country'] ?? 'Trip';
+              final String? rawImage = data['cityImage'] ?? data['imageUrl'] ?? data['image'];
+              
+              final String imageUrl = (rawImage != null && rawImage.isNotEmpty)
+                  ? rawImage
+                  : 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=500';
+
+              return GestureDetector(
+                onTap: () => Navigator.pushNamed(context, '/trips'),
+                child: DestinationCard(
+                  imageUrl: imageUrl,
+                  city: cityName,
+                  country: countryName,
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 
@@ -157,29 +208,6 @@ class MainHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLargeDestinationCard(BuildContext context, String img, String city, String country, String routeName) {
-    return GestureDetector(
-      onTap: () => Navigator.pushNamed(context, routeName),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Image.network(
-              'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=400&q=80',
-              height: 160,
-              width: 180,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(city, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          Text(country, style: const TextStyle(color: Colors.grey, fontSize: 13)),
-        ],
-      ),
-    );
-  }
-
   // --- DYNAMIC DATA BUILDERS ---
 
   Widget _buildDynamicActivityRow(Future<List<Activity>> future) {
@@ -201,7 +229,6 @@ class MainHomeScreen extends StatelessWidget {
     );
   }
 
-  // UPDATED: Added context and GestureDetector to navigate to /rome
   Widget _buildDynamicDestinationRow(BuildContext context, Future<List<Destination>> future) {
     return FutureBuilder<List<Destination>>(
       future: future,
@@ -217,7 +244,7 @@ class MainHomeScreen extends StatelessWidget {
             itemBuilder: (context, index) {
               final dest = snapshot.data![index];
               return GestureDetector(
-                onTap: () => Navigator.pushNamed(context, '/rome'), // Navigate to Rome page
+                onTap: () => Navigator.pushNamed(context, '/rome'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -235,17 +262,6 @@ class MainHomeScreen extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildDestinationList(List<Widget> items) {
-    return SizedBox(
-      height: 220,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        children: items,
-      ),
     );
   }
 
@@ -281,6 +297,45 @@ class MainHomeScreen extends StatelessWidget {
           BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Account'),
         ],
       ),
+    );
+  }
+}
+
+// --- HELPER WIDGETS ---
+
+class DestinationCard extends StatelessWidget {
+  final String imageUrl;
+  final String city;
+  final String country;
+
+  const DestinationCard({super.key, required this.imageUrl, required this.city, required this.country});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Image.network(imageUrl, height: 160, width: 180, fit: BoxFit.cover),
+        ),
+        const SizedBox(height: 8),
+        Text(city, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        Text(country, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+      ],
+    );
+  }
+}
+
+class _MessagePlaceholder extends StatelessWidget {
+  final String text;
+  const _MessagePlaceholder({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Text(text, style: const TextStyle(color: Colors.grey, fontStyle: FontStyle.italic)),
     );
   }
 }
