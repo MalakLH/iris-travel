@@ -41,24 +41,41 @@ class CitiesScreen extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
                 child: Column(
                   children: [
-                    // --- BOUTON SKIP AJOUTÉ ICI ---
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: TextButton(
-                        onPressed: () {
-                          // Remplace '/home' par le nom de ta route d'accueil
-                          // ou utilise Navigator.push vers ton HomeScreen()
-                          Navigator.pushReplacementNamed(context, '/home');
-                        },
-                        child: const Text(
-                          "Skip",
-                          style: TextStyle(
-                            color: Colors.blueAccent,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Bouton Retour (à gauche)
+                        TextButton.icon(
+                          onPressed: () {
+                            Navigator.pushReplacementNamed(context, '/date');
+                          },
+                          icon: const Icon(Icons.arrow_back_ios,
+                              size: 16, color: Colors.blueAccent),
+                          label: const Text(
+                            "Back",
+                            style: TextStyle(
+                              color: Colors.blueAccent,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                            ),
                           ),
                         ),
-                      ),
+
+                        // Bouton Skip (à droite)
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushReplacementNamed(context, '/home');
+                          },
+                          child: const Text(
+                            "Skip",
+                            style: TextStyle(
+                              color: Colors.blueAccent,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     // ------------------------------
 
