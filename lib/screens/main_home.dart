@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart'; // Added for Firestore
+import 'package:firebase_auth/firebase_auth.dart';    // Added to get current UID
 import '../services/destination_service.dart'; 
-import '../models/destination.dart';           
+import '../models/destination.dart';            
 import '../models/activity.dart';
 
 class MainHomeScreen extends StatelessWidget {
@@ -11,7 +11,8 @@ class MainHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DestinationService destinationService = DestinationService();
-    // Get current user UID for the Recent Trips section
+    
+    // Get the current user's UID (Handling null with a fallback or empty string)
     final String uid = FirebaseAuth.instance.currentUser?.uid ?? '';
 
     return Scaffold(
@@ -34,8 +35,8 @@ class MainHomeScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
             
-            // 3. RECENTLY VIEWED (Now Dynamic from Firestore)
-            _buildSectionTitle('Recently viewed'),
+            // 3. DYNAMIC RECENT TRIPS (Replaced static section)
+            _buildSectionTitle('Your Recent Trips'),
             const SizedBox(height: 12),
             _buildRecentTripsSection(uid),
 
@@ -72,9 +73,11 @@ class MainHomeScreen extends StatelessWidget {
     );
   }
 
-  // --- NEW: RECENT TRIPS FROM FIRESTORE ---
+  // --- DYNAMIC FIRESTORE SECTION ---
 
   Widget _buildRecentTripsSection(String uid) {
+    if (uid.isEmpty) return const _MessagePlaceholder(text: "Please log in to see trips.");
+
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('trips')
@@ -88,7 +91,7 @@ class MainHomeScreen extends StatelessWidget {
           return const _MessagePlaceholder(text: "Connection error or missing index");
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
         }
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return const _MessagePlaceholder(text: "No recent trips found.");
@@ -208,8 +211,6 @@ class MainHomeScreen extends StatelessWidget {
     );
   }
 
-  // --- DYNAMIC DATA BUILDERS ---
-
   Widget _buildDynamicActivityRow(Future<List<Activity>> future) {
     return FutureBuilder<List<Activity>>(
       future: future,
@@ -301,14 +302,19 @@ class MainHomeScreen extends StatelessWidget {
   }
 }
 
-// --- HELPER WIDGETS ---
+// --- SUPPORTING WIDGETS ---
 
 class DestinationCard extends StatelessWidget {
   final String imageUrl;
   final String city;
   final String country;
 
-  const DestinationCard({super.key, required this.imageUrl, required this.city, required this.country});
+  const DestinationCard({
+    super.key,
+    required this.imageUrl,
+    required this.city,
+    required this.country,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -317,7 +323,18 @@ class DestinationCard extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(20),
-          child: Image.network(imageUrl, height: 160, width: 180, fit: BoxFit.cover),
+          child: Image.network(
+            imageUrl,
+            height: 160,
+            width: 180,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => Container(
+              height: 160,
+              width: 180,
+              color: Colors.grey[300],
+              child: const Icon(Icons.image_not_supported),
+            ),
+          ),
         ),
         const SizedBox(height: 8),
         Text(city, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -340,6 +357,7 @@ class _MessagePlaceholder extends StatelessWidget {
   }
 }
 
+// (Keeping your existing _FigmaActivityCard here...)
 class _FigmaActivityCard extends StatelessWidget {
   final Activity activity;
   const _FigmaActivityCard({required this.activity});
