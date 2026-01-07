@@ -53,10 +53,12 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // --- UPDATED SIGN IN LOGIC ---
+  // --- SIGN IN LOGIC (MODIFIED) ---
   Future<void> _signIn() async {
-    if (_emailController.text.trim().isEmpty ||
-        _passwordController.text.trim().isEmpty) {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill in all fields')),
       );
@@ -68,14 +70,16 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
+      // 1. Connexion Firebase
       await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
+        email: email,
+        password: password,
       );
 
+      // 2. Navigation vers /date si tout est OK
       if (mounted) {
-        // Redirection vers l'écran des villes après connexion réussie
-        Navigator.pushReplacementNamed(context, '/cities');
+        print("Login success! Navigating to /date...");
+        Navigator.pushReplacementNamed(context, '/date');
       }
     } on FirebaseAuthException catch (e) {
       String message;
@@ -84,11 +88,19 @@ class _LoginScreenState extends State<LoginScreen> {
       } else if (e.code == 'wrong-password') {
         message = 'Wrong password provided for that user.';
       } else {
-        message = 'Authentication failed. Please check your credentials.';
+        message = e.message ?? 'Authentication failed.';
       }
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
+      }
+    } catch (e) {
+      // Capture les erreurs autres que Firebase (erreurs de route, etc.)
+      print("General Error: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('An unexpected error occurred: $e')),
+        );
       }
     } finally {
       if (mounted) {

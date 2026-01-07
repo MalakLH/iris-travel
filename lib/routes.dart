@@ -9,12 +9,13 @@ import 'screens/search_screen.dart';
 import 'screens/friends_screen_new.dart';
 import 'screens/monument_screen.dart';
 import 'screens/my_trip_screen.dart';
-// On garde l'import au cas où, mais on ne l'utilise pas dans la Map ci-dessous
+import 'screens/date_screen.dart';
 import 'screens/city_detail_screen.dart';
 
 final Map<String, WidgetBuilder> appRoutes = {
   '/': (context) => const LoadingScreen(),
   '/login': (context) => const LoginScreen(),
+  '/date': (context) => const DateScreen(),
   '/cities': (context) => const CitiesScreen(),
   '/sign_up': (context) => const SignUpScreen(),
   '/search': (context) => const SearchScreen(),
